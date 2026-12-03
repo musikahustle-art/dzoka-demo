@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B1A24">
+<title>Dzoka · Zimbabwe visitor app (demo)</title>
+<meta name="description" content="Clickable demo of Dzoka (working title): ZTA-registered stays, food, things to do and Pesepay payments in Zimbabwe. Mock data only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23FF7A1A%27/%3E%3Ctext x=%2716%27 y=%2725%27 font-size=%2726%27 font-weight=%27900%27 text-anchor=%27middle%27 fill=%27%230B1A24%27%3ED%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bangers-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-bar" role="note">DEMO · mock data only · no real bookings, payments or ZTA numbers</div>
+<header class="top">
+  <a class="logo" href="#/stays" aria-label="Dzoka home"><span>DZOKA</span><small>come back to Zimbabwe</small></a>
+  <button id="lite" class="lite" aria-pressed="false" type="button">Lite: off</button>
+</header>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <a href="#/stays" data-tab="stays">Stays</a>
+  <a href="#/food" data-tab="food">Food</a>
+  <a href="#/do" data-tab="do">Do</a>
+  <a href="#/payments" data-tab="payments">Pay</a>
+  <a href="#/host" data-tab="host">Host</a>
+</nav>
+<main id="app" tabindex="-1"></main>
+<footer class="foot">
+  <p><b>DEMO ONLY.</b> Every ZTA registration number here (ZTA-DEMO-xxxx) is invented for this demo and is not a real Zimbabwe Tourism Authority registration. Prices, hosts, menus, reviews and figures are example data.</p>
+  <p>Dzoka never holds money: payments go straight to the host through Pesepay. Nothing on this site calls a real payment service.</p>
+  <p>Photos are illustrated placeholders drawn in the page, so there is nothing heavy to download.</p>
+</footer>
+<script src="app.js"></script>
+</body></html>
