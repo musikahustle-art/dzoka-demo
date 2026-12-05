@@ -1,109 +1,147 @@
 (function(){
 "use strict";
-var ZIG=26; // example rate, assumption
-var VAT_RATE=0.155, VAT_THRESHOLD=25000;
-var CITIES=["Harare","Bulawayo","Victoria Falls","Banket"];
-var STAYS=[
-{id:1,name:"Avondale Garden Cottage",city:"Harare",kind:"harare",price:65,reg:"ZTA-DEMO-0001",cat:"Self-catering cottage",exp:"31 Mar 2027",host:"Tendai M.",blurb:"Quiet cottage under jacaranda trees, 10 minutes from the CBD. Solar backup and fast Wi-Fi.",am:["Wi-Fi","Solar backup","Garden","Parking"]},
-{id:2,name:"Borrowdale Lodge",city:"Harare",kind:"harare2",price:95,reg:"ZTA-DEMO-0002",cat:"Lodge",exp:"30 Jun 2027",host:"Rudo & Farai",blurb:"Six-room lodge with a pool, breakfast on the veranda and airport transfers on request.",am:["Pool","Breakfast","Airport transfer","Wi-Fi"]},
-{id:3,name:"Matsheumhlope Guesthouse",city:"Bulawayo",kind:"bulawayo",price:55,reg:"ZTA-DEMO-0003",cat:"Guesthouse",exp:"15 Nov 2027",host:"Nomsa D.",blurb:"Family-run guesthouse near the granite hills, close to the railway museum and Centenary Park.",am:["Breakfast","Wi-Fi","Secure parking","Braai area"]},
-{id:4,name:"Mist View Lodge",city:"Victoria Falls",kind:"falls",price:140,reg:"ZTA-DEMO-0004",cat:"Lodge",exp:"28 Feb 2027",host:"Chipo & Dan",blurb:"Hear the Falls from your deck. Ten minutes from the rainforest entrance, sunset drinks included.",am:["Deck","Pool","Breakfast","Transfers"]},
-{id:5,name:"Zambezi Riverside Tents",city:"Victoria Falls",kind:"river",price:120,reg:"ZTA-DEMO-0005",cat:"Tented camp",exp:"31 Aug 2027",host:"Blessing K.",blurb:"Six safari tents on the riverbank with private decks. Elephants walk through at dusk.",am:["River deck","Breakfast","Guide on call","Solar power"]},
-{id:6,name:"Maize Valley Farm Stay",city:"Banket",kind:"farm",price:48,reg:"ZTA-DEMO-0006",cat:"Farm stay",exp:"30 Sep 2027",host:"Tinashe & Mary",blurb:"Working maize and horticulture farm, 15 minutes from Banket. Pick your own vegetables, farm dinners, early sunrises.",am:["Farm dinner","Tours","Wi-Fi at house","Parking"]}
-];
-var FOOD=[
-{id:1,name:"Mbuya's Kitchen",city:"Harare",type:"Traditional Zimbabwean",hours:"Tue to Sun, 11:00 to 21:00",menu:[["Sadza, beef stew and covo",6.5],["Road runner chicken, peanut butter greens",7],["Mazondo (cow heel) pot",8],["Maheu or ginger beer",1.5]]},
-{id:2,name:"Braai & Bantu",city:"Bulawayo",type:"Braai grill",hours:"Daily, 12:00 to 22:00",menu:[["Mixed braai platter for two",18],["Boerewors roll and chips",5],["Umngqusho and grilled bream",9],["Amarula malva pudding",4]]},
-{id:3,name:"Falls Table",city:"Victoria Falls",type:"Contemporary African",hours:"Daily, 07:00 to 23:00",menu:[["Kapenta tacos",9],["Crocodile tail skewers",14],["Zambezi bream, sweet potato mash",16],["Baobab sorbet",5]]},
-{id:4,name:"The Farm Table",city:"Banket",type:"Farm-to-table",hours:"Fri to Sun, 10:00 to 17:00",menu:[["Farm breakfast: eggs, tomato, bread",6],["Garden vegetable relish plate",5],["Slow-cooked goat, sadza",10],["Fresh lemon and mint cooler",2]]}
-];
-var ACTS=[
-{id:1,name:"Victoria Falls Guided Walk and Rainforest",type:"Attraction",city:"Victoria Falls",dur:"3 hours",price:30,desc:"Walk the rim with a local guide, learn the Mosi-oa-Tunya story, bring a raincoat."},
-{id:2,name:"Great Zimbabwe Heritage Tour",type:"Cultural experience",city:"Masvingo",dur:"Full day",price:45,desc:"Guided tour of the stone ruins, a local storyteller and a traditional lunch."},
-{id:3,name:"Sunset Cruise on the Zambezi",type:"Activity",city:"Victoria Falls",dur:"2 hours",price:55,desc:"Open boat cruise with drinks and snacks, hippos and birdlife along the bank."}
-];
+var D=window.DZ,CR=window.CREDITS||{};
+var DEST=D.DEST,STAYS=D.STAYS,FOOD=D.FOOD,ACTS=D.ACTS,G=D.GROWTH,ZIG=D.ZIG,VAT_RATE=D.VAT_RATE,VAT_THRESHOLD=D.VAT_THRESHOLD;
 var PAY=[["ecocash","EcoCash","Mobile wallet"],["innbucks","InnBucks","Mobile wallet"],["zipit","ZIPIT","Bank to bank"],["card","Card","Visa / Mastercard"]];
 var $=function(s,r){return (r||document).querySelector(s)};
 var app=$("#app");
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var state={city:"All",book:{in:"",out:"",guests:2,method:"ecocash"},host:{name:"",email:"",reg:"",cat:"Guesthouse",exp:"",file:""},receipt:null,checks:{}};
+function dest(id){return DEST.filter(function(d){return d.id===id})[0]}
 function usd(n){return "US$"+n.toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
 function zig(n){return "ZiG "+Math.round(n*ZIG).toLocaleString("en-US")}
+var state={filter:"All",book:{in:"",out:"",guests:2,method:"ecocash"},host:{name:"",email:"",reg:"",cat:"Guesthouse",exp:"",file:""},receipt:null,checks:{},trips:[]};
 
-/* illustrated placeholders */
-function svg(parts,label){return '<svg class="art" viewBox="0 0 320 180" role="img" aria-label="'+esc(label)+'" xmlns="http://www.w3.org/2000/svg">'+parts+'<text x="8" y="172" font-family="Impact,sans-serif" font-size="10" fill="#fff6e6" opacity=".8">'+esc(label)+' · illustration</text></svg>'}
-function sky(a,b){return '<defs><linearGradient id="g'+a.slice(1)+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="320" height="180" fill="url(#g'+a.slice(1)+')"/>'}
-function house(x,y,w,c,roof){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="46" fill="'+c+'" stroke="#1C1208" stroke-width="2"/><polygon points="'+(x-6)+','+y+' '+(x+w/2)+','+(y-26)+' '+(x+w+6)+','+y+'" fill="'+roof+'" stroke="#1C1208" stroke-width="2"/><rect x="'+(x+w/2-8)+'" y="'+(y+18)+'" width="16" height="28" fill="#1C1208"/><rect x="'+(x+8)+'" y="'+(y+12)+'" width="14" height="14" fill="#FFC22E"/><rect x="'+(x+w-22)+'" y="'+(y+12)+'" width="14" height="14" fill="#FFC22E"/>'}
-function exterior(k,label){
- var p="";
- if(k==="harare"||k==="harare2"){p=sky("#FF9A4A","#FFE3B0")+'<circle cx="250" cy="50" r="22" fill="#FFC22E"/><rect y="132" width="320" height="48" fill="#3E7D3A"/><circle cx="50" cy="90" r="34" fill="#9B6BD6"/><rect x="46" y="110" width="8" height="40" fill="#5A3A1A"/><circle cx="285" cy="96" r="28" fill="#B58CE6"/>'+house(105,86,110,k==="harare"?"#FFF3DC":"#F4D9B0","#C0522B");}
- else if(k==="bulawayo"){p=sky("#FFB070","#FFE9C2")+'<ellipse cx="80" cy="130" rx="90" ry="46" fill="#8F7A66" stroke="#1C1208" stroke-width="2"/><ellipse cx="250" cy="135" rx="80" ry="34" fill="#A08B76"/><rect y="142" width="320" height="38" fill="#C99A55"/>'+house(120,94,100,"#FFF3DC","#7A3E1E");}
- else if(k==="falls"){p=sky("#2FA6C8","#BFE3EA")+'<rect x="0" y="86" width="320" height="94" fill="#2E7D4A"/><rect x="60" y="60" width="26" height="70" fill="#FFFFFF" opacity=".9"/><rect x="90" y="52" width="20" height="78" fill="#FFFFFF" opacity=".8"/><ellipse cx="85" cy="50" rx="46" ry="22" fill="#fff" opacity=".7"/>'+house(180,104,100,"#F4D9B0","#2A5C3A");}
- else if(k==="river"){p=sky("#FF7A1A","#FFD9A0")+'<circle cx="160" cy="84" r="30" fill="#FFC22E"/><rect y="118" width="320" height="62" fill="#1F8AA8"/><rect y="110" width="320" height="10" fill="#2E7D4A"/><polygon points="40,110 80,66 120,110" fill="#E8D5A8" stroke="#1C1208" stroke-width="2"/><polygon points="200,110 245,60 290,110" fill="#E8D5A8" stroke="#1C1208" stroke-width="2"/><rect x="236" y="90" width="16" height="20" fill="#1C1208"/>';}
- else {p=sky("#FF8A3C","#FFE2A8")+'<circle cx="60" cy="48" r="22" fill="#FFC22E"/><rect y="104" width="320" height="76" fill="#C9A23A"/>'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){return '<path d="M'+(i*28+6)+' 180 L'+(i*28+6)+' 112" stroke="#4E8C2A" stroke-width="5"/><path d="M'+(i*28+6)+' 130 l-10 -10 M'+(i*28+6)+' 140 l10 -10" stroke="#4E8C2A" stroke-width="3"/>'}).join("")+house(190,70,90,"#FFF3DC","#A83A2A");}
- return svg(p,label+" · outside");
-}
-function room(label){return svg(sky("#3B2A4A","#7A4F3A")+'<rect x="40" y="96" width="170" height="44" fill="#FFF3DC" stroke="#1C1208" stroke-width="2"/><rect x="40" y="82" width="30" height="58" fill="#FF7A1A" stroke="#1C1208" stroke-width="2"/><rect x="80" y="100" width="50" height="14" fill="#2FE0C8"/><rect x="236" y="40" width="50" height="60" fill="#FFC22E" stroke="#1C1208" stroke-width="2"/><rect y="140" width="320" height="40" fill="#5A3A1A"/>',label+" · room")}
-function view(k,label){var c=k==="falls"?["#2FA6C8","#E8F6F8"]:k==="river"?["#1F8AA8","#FFD9A0"]:k==="farm"?["#FF8A3C","#C9A23A"]:["#FF9A4A","#9B6BD6"];return svg(sky(c[0],c[1])+'<circle cx="230" cy="70" r="26" fill="#FFC22E" opacity=".9"/><path d="M0 130 Q80 100 160 126 T320 120 L320 180 L0 180Z" fill="#2E5D3A"/>',label+" · view")}
-function gallery(s){return '<div class="gal" id="gal" aria-label="Photo gallery, 3 illustrated images">'+exterior(s.kind,s.name)+room(s.name)+view(s.kind,s.name)+'</div><div class="dots">Swipe: 1 outside · 2 room · 3 view (illustrated placeholders)</div>'}
+/* photos: local webp files, lazy loaded, credit shown on the picture */
+function photo(id,cls,eager){var c=CR[id];if(!c)return "";
+ return '<figure class="ph '+(cls||"")+'"><img src="img/'+id+'.webp" width="'+c[5]+'" height="'+c[6]+'" alt="'+esc(c[0])+'" loading="'+(eager?"eager":"lazy")+'" decoding="async"><figcaption>&copy; '+esc(c[1])+' · '+esc(c[2])+'</figcaption></figure>'}
+function gallery(ids){return '<div class="gal" id="gal" aria-label="Photo gallery">'+ids.map(function(i){return photo(i,"slide")}).join("")+'</div><div class="dots">Swipe for more photos ('+ids.length+')</div>'}
 function badge(s){return '<div class="badge" data-reg="'+s.reg+'"><b>ZTA REGISTERED · '+esc(s.cat)+'</b>Reg no. '+s.reg+' <span class="demo">DEMO ONLY</span><br>Expires '+s.exp+' · invented number, not a real registration</div>'}
+function stayPhotos(s){return s.photos||dest(s.dest).photos}
+
+/* cards */
+function stayCard(s){return '<article class="flyer stay" data-stay="'+s.id+'">'+photo(stayPhotos(s)[0],"card")+'<div class="pad"><h3>'+esc(s.name)+' <span class="mock">MOCK</span></h3><p class="meta">'+esc(s.place)+' · host '+esc(s.host)+'</p>'+badge(s)+'<div class="row between"><div class="price">'+usd(s.price)+'<small> / night · '+zig(s.price)+'</small></div><a class="btn" href="#/stay/'+s.id+'">View</a></div></div></article>'}
+function foodCard(f){return '<article class="flyer rest" data-rest="'+f.id+'">'+(f.photo?photo(f.photo,"card short"):"")+'<div class="pad"><h3>'+esc(f.name)+' <span class="mock">MOCK</span></h3><p class="meta">'+esc(f.place)+' · '+f.type+'</p><p><b>Hours:</b> '+f.hours+'</p><ul class="menu">'+f.menu.map(function(m){return '<li><span>'+esc(m[0])+'</span><b>'+usd(m[1])+'</b></li>'}).join("")+'</ul><div class="rbook" id="rb'+f.id+'"><button class="btn alt" data-rbook="'+f.id+'" style="margin-top:10px">Book a table</button></div></div></article>'}
+function actCard(a){return '<article class="flyer act" data-act="'+a.id+'">'+photo(a.photo,"card short")+'<div class="pad"><h3>'+esc(a.name)+(a.desc.indexOf("Mock")===0?' <span class="mock">MOCK</span>':"")+'</h3><p class="meta">'+a.type+' · '+esc(dest(a.dest).name)+' · '+a.dur+'</p><p>'+esc(a.desc)+'</p><div class="row between"><div class="price">'+usd(a.price)+'<small> / person</small></div><button class="btn alt" data-abook="'+a.id+'">Reserve</button></div><p class="note" id="ab'+a.id+'" role="status"></p></div></article>'}
+function destCard(d,cls){return '<a class="dcard '+(cls||"")+'" href="#/d/'+d.id+'" data-dest="'+d.id+'">'+photo(d.photos[0],"dimg")+'<span class="dtxt"><b>'+esc(d.name)+'</b><small>'+esc(d.tag)+'</small></span></a>'}
+function reelCard(d,clone){return '<a class="reel-card" href="#/d/'+d.id+'" data-dest="'+d.id+'"'+(clone?' data-clone="1" aria-hidden="true" tabindex="-1"':"")+'>'+photo(d.photos[0],"rimg")+'<span class="rtxt"><b>'+esc(d.name)+'</b><small>'+esc(d.region)+'</small></span></a>'}
 
 /* views */
 var V={};
-V.stays=function(){
- var list=STAYS.filter(function(s){return state.city==="All"||s.city===state.city});
- var chips='<button class="chip" data-city="All" aria-pressed="'+(state.city==="All")+'">All <b>('+STAYS.length+')</b></button>'+CITIES.map(function(c){var n=STAYS.filter(function(s){return s.city===c}).length;return '<button class="chip" data-city="'+c+'" aria-pressed="'+(state.city===c)+'">'+c+' <b>('+n+')</b></button>'}).join("");
- return '<h1 class="h-title">Stays you can trust</h1><p class="lede">Only hosts registered with the Zimbabwe Tourism Authority (ZTA) appear here. Demo numbers only.</p><div class="chips" role="group" aria-label="Filter by area">'+chips+'</div><p class="note" id="count" style="color:var(--mist)">Showing '+list.length+' of '+STAYS.length+' stays'+(state.city==="All"?"":" in "+state.city)+'</p>'+
- list.map(function(s){return '<article class="flyer stay" data-stay="'+s.id+'">'+exterior(s.kind,s.name)+'<div class="pad"><h2>'+esc(s.name)+'</h2><p class="meta">'+s.city+(s.city==="Banket"?" · rural Mashonaland West":"")+' · host '+esc(s.host)+'</p>'+badge(s)+'<div class="row" style="justify-content:space-between"><div class="price">'+usd(s.price)+'<small> / night · '+zig(s.price)+'</small></div><a class="btn" href="#/stay/'+s.id+'">View</a></div></div></article>'}).join("");
+V.explore=function(){
+ var reel=DEST.filter(function(d){return d.reel});
+ var strip=function(c){return reel.map(function(d){return reelCard(d,c)}).join("")};
+ var used=[];STAYS.forEach(function(s){if(used.indexOf(s.dest)<0)used.push(s.dest)});
+ var list=STAYS.filter(function(s){return state.filter==="All"||s.dest===state.filter});
+ var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
+ return '<section class="reelwrap" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="reelbtn" type="button" aria-pressed="false">Pause reel</button></div><div class="reel" id="reel" tabindex="0" aria-label="Highlights reel: swipe or scroll sideways"><div class="track" id="track">'+strip(false)+strip(true)+strip(true)+'</div></div><p class="note" id="reelnote" style="color:var(--mist)">10 highlights. Swipe, or tap one to open its destination page.</p></section>'+
+ '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
+ '<section id="stays"><h2 class="h-sub">Stays you can trust</h2><p class="lede">Only hosts registered with the Zimbabwe Tourism Authority (ZTA) appear here. Demo numbers only.</p><div class="chips" role="group" aria-label="Filter stays by destination">'+chips+'</div><p class="note" id="count" style="color:var(--mist)">Showing '+list.length+' of '+STAYS.length+' stays'+(state.filter==="All"?"":" in "+dest(state.filter).name)+'</p>'+list.map(stayCard).join("")+'</section>'+
+ '<p class="note" style="color:var(--mist)">Things to do, food and payments live inside each destination and stay. <a href="#/credits">Photo credits</a></p>';
 };
-V.stay=function(id){var s=STAYS.filter(function(x){return x.id==id})[0];if(!s)return V.stays();
- return '<button class="back" data-go="#/stays">&larr; All stays</button><article class="flyer" id="detail">'+gallery(s)+'<div class="pad"><h1 style="font-size:30px">'+esc(s.name)+'</h1><p class="meta">'+s.city+' · host '+esc(s.host)+'</p>'+badge(s)+'<p>'+esc(s.blurb)+'</p><p class="meta">'+s.am.map(esc).join(" · ")+'</p><div class="price">'+usd(s.price)+'<small> / night · about '+zig(s.price)+' (example rate ZiG '+ZIG+' per US$, assumption)</small></div><p class="never">Dzoka never holds your money. You pay the host through Pesepay.</p><a class="btn full" id="bookbtn" href="#/book/'+s.id+'">Book this stay</a></div></article>'};
+V.dests=function(){var a=DEST.filter(function(d){return d.reel}),b=DEST.filter(function(d){return !d.reel});
+ return '<h1 class="h-title">Destinations</h1><p class="lede">Pick a place. Each page covers what it is, the best time, how to get there, and stays, things to do and food nearby.</p><h2 class="h-sub">Highlights</h2><div class="dgrid" id="dlist">'+a.map(function(d){return destCard(d)}).join("")+'</div><h2 class="h-sub">Cities and rural stays</h2><div class="dgrid">'+b.map(function(d){return destCard(d)}).join("")+'</div>'};
+V.d=function(id){var d=dest(id);if(!d)return V.dests();
+ var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
+ var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
+ return '<button class="back" data-go="#/d">&larr; Destinations</button><article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+
+ sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
+ '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
+ '<h2 class="h-sub" id="nearby-do">Things to do</h2>'+(ac.length?ac.map(actCard).join(""):'<p class="note" style="color:var(--mist)">No mock activities here yet.</p>')+
+ '<h2 class="h-sub" id="eat">Eat nearby</h2>'+(fd.length?fd.map(foodCard).join(""):'<p class="note" style="color:var(--mist)">No mock restaurants here yet. Ask your host about meals.</p>')+'</article>'};
+V.stay=function(id){var s=STAYS.filter(function(x){return x.id==id})[0];if(!s)return V.explore();var d=dest(s.dest);
+ var ac=ACTS.filter(function(a){return a.dest===s.dest}),fd=FOOD.filter(function(f){return f.dest===s.dest});
+ return '<button class="back" data-go="#/d/'+d.id+'">&larr; '+esc(d.name)+'</button><article class="flyer" id="detail">'+gallery(stayPhotos(s))+'<div class="pad"><h1 style="font-size:30px">'+esc(s.name)+' <span class="mock">MOCK</span></h1><p class="meta">'+esc(s.place)+' · host '+esc(s.host)+' · <a href="#/d/'+d.id+'">about '+esc(d.name)+'</a></p>'+badge(s)+'<p>'+esc(s.blurb)+'</p><p class="meta">'+s.am.map(esc).join(" · ")+'</p><div class="price">'+usd(s.price)+'<small> / night · about '+zig(s.price)+' (example rate ZiG '+ZIG+' per US$, assumption)</small></div><p class="never">Dzoka never holds your money. You pay the host through Pesepay.</p><a class="btn full" id="bookbtn" href="#/book/'+s.id+'">Book this stay</a></div></article>'+
+ '<h2 class="h-sub" id="eat">Eat nearby</h2>'+(fd.length?fd.map(foodCard).join(""):'<p class="note" style="color:var(--mist)">No mock restaurants listed here yet.</p>')+
+ (ac.length?'<h2 class="h-sub">Things to do nearby</h2>'+ac.map(actCard).join(""):"")};
 function nights(){var a=new Date(state.book.in),b=new Date(state.book.out);var n=Math.round((b-a)/864e5);return n>0?n:0}
-V.book=function(id){var s=STAYS.filter(function(x){return x.id==id})[0];if(!s)return V.stays();
+V.book=function(id){var s=STAYS.filter(function(x){return x.id==id})[0];if(!s)return V.explore();
  if(!state.book.in){var d=new Date(Date.now()+7*864e5),e=new Date(Date.now()+10*864e5);state.book.in=d.toISOString().slice(0,10);state.book.out=e.toISOString().slice(0,10)}
  return '<button class="back" data-go="#/stay/'+s.id+'">&larr; Back to listing</button><h1 class="h-title">Book: '+esc(s.name)+'</h1><form class="panel" id="bookform" data-stay="'+s.id+'"><label for="din">Check-in</label><input id="din" type="date" value="'+state.book.in+'" required><label for="dout">Check-out</label><input id="dout" type="date" value="'+state.book.out+'" required><label for="gst">Guests</label><select id="gst">'+[1,2,3,4,5,6].map(function(n){return '<option'+(n==state.book.guests?" selected":"")+'>'+n+'</option>'}).join("")+'</select><label>Pay with (via Pesepay)</label><div class="methods">'+PAY.map(function(m){return '<button type="button" class="method" data-method="'+m[0]+'" aria-pressed="'+(state.book.method===m[0])+'">'+m[1]+'<small>'+m[2]+'</small></button>'}).join("")+'</div><p class="never">Dzoka never holds money. Payment goes straight to the host through Pesepay.</p><p id="err" class="note" role="alert" style="color:#b00020;font-weight:700"></p><button class="btn full" type="submit" id="topay">Continue to Pesepay</button></form>'};
-V.pay=function(){var r=state.receipt;if(!r)return V.stays();var s=STAYS.filter(function(x){return x.id==r.stay})[0],total=s.price*r.nights;var m=PAY.filter(function(p){return p[0]===r.method})[0];
- var f={ecocash:'<label for="f1">EcoCash number</label><input id="f1" inputmode="tel" value="077 000 0000" aria-label="EcoCash number">',innbucks:'<label for="f1">InnBucks number</label><input id="f1" inputmode="tel" value="078 000 0000" aria-label="InnBucks number">',zipit:'<label for="f1">Your bank</label><select id="f1"><option>Example Bank A</option><option>Example Bank B</option></select><label for="f2">Account number</label><input id="f2" value="0000000000">',card:'<p class="note"><b>Demo: do not type real card details.</b></p><label for="f1">Card number</label><input id="f1" inputmode="numeric" value="4242 4242 4242 4242"><div class="row"><div style="flex:1"><label for="f2">Expiry</label><input id="f2" value="12/30"></div><div style="flex:1"><label for="f3">CVV</label><input id="f3" value="000"></div></div>'}[r.method];
+V.pay=function(){var r=state.receipt;if(!r)return V.explore();var s=STAYS.filter(function(x){return x.id==r.stay})[0],total=s.price*r.nights;var m=PAY.filter(function(p){return p[0]===r.method})[0];
+ var f={ecocash:'<label for="f1">EcoCash number</label><input id="f1" inputmode="tel" value="077 000 0000">',innbucks:'<label for="f1">InnBucks number</label><input id="f1" inputmode="tel" value="078 000 0000">',zipit:'<label for="f1">Your bank</label><select id="f1"><option>Example Bank A</option><option>Example Bank B</option></select><label for="f2">Account number</label><input id="f2" value="0000000000">',card:'<p class="note"><b>Demo: do not type real card details.</b></p><label for="f1">Card number</label><input id="f1" inputmode="numeric" value="4242 4242 4242 4242"><div class="row"><div style="flex:1"><label for="f2">Expiry</label><input id="f2" value="12/30"></div><div style="flex:1"><label for="f3">CVV</label><input id="f3" value="000"></div></div>'}[r.method];
  return '<h1 class="h-title">Pesepay checkout</h1><div class="panel dark" id="peseshell"><p class="note" style="margin-top:0"><b>MOCK Pesepay page.</b> In the real app you would be redirected to Pesepay. Nothing here is sent anywhere.</p></div><div class="panel" id="checkout"><h2>'+esc(s.name)+'</h2><p class="meta">'+r.nights+' night'+(r.nights>1?"s":"")+' · '+r.guests+' guest'+(r.guests>1?"s":"")+' · '+r.in+' to '+r.out+'</p><p class="price">Total '+usd(total)+' <small>(about '+zig(total)+')</small></p><p>Paying with <b>'+m[1]+'</b></p>'+f+'<p class="never">Dzoka never holds money. This payment goes straight to the host ('+esc(s.host)+') through Pesepay.</p><button class="btn full" id="paynow">Pay '+usd(total)+' (mock)</button></div>'};
-V.done=function(){var r=state.receipt;if(!r||!r.ref)return V.stays();var s=STAYS.filter(function(x){return x.id==r.stay})[0];
- return '<div class="panel" id="confirm"><div class="ok">BOOKED!</div><h2>'+esc(s.name)+'</h2><p>Reference <b>'+r.ref+'</b> (demo)</p><p>'+r.in+' to '+r.out+' · '+r.guests+' guest(s) · paid by '+r.method+'</p>'+badge(s)+'<p class="never">Paid through Pesepay straight to the host. Dzoka never held this money. No real payment was made.</p><a class="btn" href="#/stays">Back to stays</a></div>'};
+V.done=function(){var r=state.receipt;if(!r||!r.ref)return V.explore();var s=STAYS.filter(function(x){return x.id==r.stay})[0];
+ return '<div class="panel" id="confirm"><div class="ok">BOOKED!</div><h2>'+esc(s.name)+'</h2><p>Reference <b>'+r.ref+'</b> (demo)</p><p>'+r.in+' to '+r.out+' · '+r.guests+' guest(s) · paid by '+r.method+'</p>'+badge(s)+'<p class="never">Paid through Pesepay straight to the host. Dzoka never held this money. No real payment was made.</p><div class="row"><a class="btn" href="#/trips">My trips</a><a class="btn ghost" href="#/explore">Keep exploring</a></div></div>'};
 V.redirect=function(){return '<div class="panel dark" style="text-align:center" id="redir"><h2>Redirecting to Pesepay&hellip;</h2><div class="spin"></div><p class="note">Mock redirect. Opening the secure Pesepay page (not real).</p></div>'};
-V.food=function(){return '<h1 class="h-title">Eat well</h1><p class="lede">4 restaurants with menus, opening hours and table booking (demo).</p>'+FOOD.map(function(f){return '<article class="flyer rest" data-rest="'+f.id+'"><div class="pad"><h2>'+esc(f.name)+'</h2><p class="meta">'+f.city+' · '+f.type+'</p><p><b>Hours:</b> '+f.hours+'</p><ul class="menu">'+f.menu.map(function(m){return '<li><span>'+esc(m[0])+'</span><b>'+usd(m[1])+'</b></li>'}).join("")+'</ul><div class="rbook" id="rb'+f.id+'"><button class="btn alt" data-rbook="'+f.id+'" style="margin-top:10px">Book a table</button></div></div></article>'}).join("")};
-V.do=function(){return '<h1 class="h-title">Things to do</h1><p class="lede">3 experiences: attractions, activities and culture.</p>'+ACTS.map(function(a){return '<article class="flyer act" data-act="'+a.id+'"><div class="pad"><h2>'+esc(a.name)+'</h2><p class="meta">'+a.type+' · '+a.city+' · '+a.dur+'</p><p>'+esc(a.desc)+'</p><div class="row" style="justify-content:space-between"><div class="price">'+usd(a.price)+'<small> / person</small></div><button class="btn alt" data-abook="'+a.id+'">Reserve</button></div><p class="note" id="ab'+a.id+'" role="status"></p></div></article>'}).join("")};
-V.payments=function(){return '<h1 class="h-title">Payments</h1><div class="never" style="font-size:17px">Dzoka never holds money. Every payment goes straight to the host through Pesepay.</div><div class="panel"><h2>Pay your way</h2><div class="methods">'+PAY.map(function(m){return '<div class="method" style="cursor:default">'+m[1]+'<small>'+m[2]+'</small></div>'}).join("")+'</div><ol class="steps"><li>Pick a stay and your dates in Dzoka.</li><li>Dzoka sends you to Pesepay (mock in this demo).</li><li>You pay with EcoCash, InnBucks, ZIPIT or card.</li><li>Pesepay pays the host. Dzoka only gets the booking confirmation.</li></ol><p class="note">Demo only: no real Pesepay calls, keys or money. Final fees and settlement terms would come from Pesepay.</p></div>'};
-V.host=function(){return '<h1 class="h-title">Host with Dzoka</h1><p class="lede">Sign up, add your ZTA licence, then track reporting and VAT.</p><form class="panel" id="hostform"><label for="hn">Your name or business</label><input id="hn" required value="'+esc(state.host.name)+'" autocomplete="off"><label for="he">Email</label><input id="he" type="email" required value="'+esc(state.host.email)+'" autocomplete="off"><p class="note">Demo: nothing is saved or sent.</p><button class="btn full" type="submit" id="hostnext">Create host account</button></form>'};
-V.licence=function(){return '<button class="back" data-go="#/host">&larr; Back</button><h1 class="h-title">ZTA licence details</h1><form class="panel" id="licform"><p class="note" style="margin-top:0">Use a demo number like ZTA-DEMO-0007. Do not enter a real registration number into this demo.</p><label for="lr">ZTA registration number</label><input id="lr" required placeholder="ZTA-DEMO-0007" value="'+esc(state.host.reg)+'"><label for="lc">Category</label><select id="lc">'+["Guesthouse","Lodge","Self-catering cottage","Tented camp","Farm stay","Hotel"].map(function(c){return '<option'+(state.host.cat===c?" selected":"")+'>'+c+'</option>'}).join("")+'</select><label for="le">Licence expiry</label><input id="le" type="date" required value="'+esc(state.host.exp)+'"><label for="lf">Licence document</label><input id="lf" type="file" accept="image/*,.pdf"><p class="note">Upload placeholder: the file stays on your phone in this demo.</p><button class="btn full" type="submit" id="licsave">Save and view dashboard</button></form>'};
+V.trips=function(){
+ var t=state.trips.length?state.trips.map(function(x){return '<div class="check" data-trip="'+x.kind+'"><span><b>'+esc(x.title)+'</b><br><span class="note">'+esc(x.detail)+'</span></span></div>'}).join(""):'<p class="note">No trips yet. Pick a destination and book a mock stay.</p><a class="btn" href="#/explore">Explore</a>';
+ return '<h1 class="h-title">Trips &amp; bookings</h1><section class="panel" id="triplist"><h2>Your trips (this session)</h2>'+t+'<p class="note">Demo only: nothing is saved and no booking is real.</p></section>'+
+ '<section class="panel" id="payhow"><h2>How you pay</h2><div class="never">Dzoka never holds money. Every payment goes straight to the host through Pesepay.</div><div class="methods">'+PAY.map(function(m){return '<div class="method" style="cursor:default">'+m[1]+'<small>'+m[2]+'</small></div>'}).join("")+'</div><ol class="steps"><li>Pick a stay and your dates in Dzoka.</li><li>Dzoka sends you to Pesepay (mock in this demo).</li><li>You pay with EcoCash, InnBucks, ZIPIT or card.</li><li>Pesepay pays the host. Dzoka only gets the booking confirmation.</li></ol><p class="note">Demo only: no real Pesepay calls, keys or money. Final fees and settlement terms would come from Pesepay.</p></section>'};
+V.host=function(){return '<h1 class="h-title">Host with Dzoka</h1><p class="lede">Sign up, add your ZTA licence, then track reporting and VAT.</p><form class="panel" id="hostform"><label for="hn">Your name or business</label><input id="hn" required value="'+esc(state.host.name)+'" autocomplete="off"><label for="he">Email</label><input id="he" type="email" required value="'+esc(state.host.email)+'" autocomplete="off"><p class="note">Demo: nothing is saved or sent.</p><button class="btn full" type="submit" id="hostnext">Create host account</button></form><a class="flyer growthlink" href="#/host/growth" id="growthlink"><div class="pad"><h3>Growth &amp; Partnerships brief</h3><p class="meta">How Dzoka could work with Booking.com, Expedia, Airbnb, Viator and others, and where to find visitors. Research only, with approval flags.</p></div></a>'};
+V.licence=function(){return '<button class="back" data-go="#/host">&larr; Back</button><h1 class="h-title">ZTA licence details</h1><form class="panel" id="licform"><p class="note" style="margin-top:0">Use a demo number like ZTA-DEMO-0100. Do not enter a real registration number into this demo.</p><label for="lr">ZTA registration number</label><input id="lr" required placeholder="ZTA-DEMO-0100" value="'+esc(state.host.reg)+'"><label for="lc">Category</label><select id="lc">'+["Guesthouse","Lodge","Self-catering cottage","Tented camp","Farm stay","Hotel"].map(function(c){return '<option'+(state.host.cat===c?" selected":"")+'>'+c+'</option>'}).join("")+'</select><label for="le">Licence expiry</label><input id="le" type="date" required value="'+esc(state.host.exp)+'"><label for="lf">Licence document</label><input id="lf" type="file" accept="image/*,.pdf"><p class="note">Upload placeholder: the file stays on your phone in this demo.</p><button class="btn full" type="submit" id="licsave">Save and view dashboard</button></form>'};
 var CHECKS=[["Guest register up to date","Keep a record of every guest and stay, as your ZTA conditions require."],["ZTA levy return","Prepare the quarterly tourism levy return and keep the proof of payment."],["Occupancy and revenue stats","Submit nights sold, rooms available and revenue for the quarter."],["Licence still valid","Check your ZTA registration expiry date and renew early."],["VAT return (if registered)","File and pay VAT with ZIMRA for each tax period."]];
 var QS=[["Q1",4200],["Q2",5100],["Q3",7800],["Q4 (so far)",6300]];
 V.dash=function(){var h=state.host;var tot=QS.reduce(function(a,q){return a+q[1]},0),pct=Math.min(100,Math.round(tot/VAT_THRESHOLD*100));
  var done=CHECKS.filter(function(c,i){return state.checks[i]}).length;
  return '<h1 class="h-title">Host dashboard</h1><div class="panel dark"><b>'+esc(h.name||"Demo host")+'</b><br>'+(h.reg?'<div class="badge" style="margin-top:8px" id="hostbadge"><b>ZTA REGISTERED · '+esc(h.cat)+'</b>Reg no. '+esc(h.reg)+' <span class="demo">DEMO ONLY</span><br>Expires '+esc(h.exp||"not set")+'</div>':"")+'</div>'+
  '<section class="panel" id="checklist"><h2>Quarterly reporting checklist</h2><p class="note">Illustrative only, not legal advice. Check your actual obligations with ZTA and ZIMRA.</p><p id="prog"><b>'+done+' of '+CHECKS.length+' done</b></p>'+CHECKS.map(function(c,i){return '<label class="check"><input type="checkbox" data-check="'+i+'"'+(state.checks[i]?" checked":"")+'><span><b>'+c[0]+'</b><br><span class="note">'+c[1]+'</span></span></label>'}).join("")+'</section>'+
- '<section class="panel" id="vat"><h2>VAT tracker</h2><p class="note"><b>EXAMPLE DATA.</b> Compulsory registration: taxable supplies above or expected above US$25,000 in 12 months (ZIMRA, in force since 1 Jan 2024). Standard VAT rate 15.5% from 1 Jan 2026. Check the current figures with ZIMRA.</p><p>Rolling 12-month revenue (example): <b>'+usd(tot)+'</b> of '+usd(VAT_THRESHOLD)+' threshold</p><div class="bar" role="img" aria-label="'+pct+' percent of VAT threshold"><i style="width:'+pct+'%"></i></div><p id="vatpct"><b>'+pct+'%</b> of threshold. '+(pct>=100?"Over: you must register.":"Under the threshold: registering is voluntary. Keep watching.")+'</p><table><tr><th>Quarter</th><th>Revenue</th><th>VAT @15.5% (if registered)</th></tr>'+QS.map(function(q){return '<tr><td>'+q[0]+'</td><td>'+usd(q[1])+'</td><td>'+usd(Math.round(q[1]*VAT_RATE*100)/100)+'</td></tr>'}).join("")+'</table><p class="note">All figures are example data, not tax advice. VAT shown as 15.5% of revenue, treating revenue as exclusive of VAT.</p></section>'};
+ '<section class="panel" id="vat"><h2>VAT tracker</h2><p class="note"><b>EXAMPLE DATA.</b> Compulsory registration: taxable supplies above or expected above US$25,000 in 12 months (ZIMRA, in force since 1 Jan 2024). Standard VAT rate 15.5% from 1 Jan 2026. Check the current figures with ZIMRA.</p><p>Rolling 12-month revenue (example): <b>'+usd(tot)+'</b> of '+usd(VAT_THRESHOLD)+' threshold</p><div class="bar" role="img" aria-label="'+pct+' percent of VAT threshold"><i style="width:'+pct+'%"></i></div><p id="vatpct"><b>'+pct+'%</b> of threshold. '+(pct>=100?"Over: you must register.":"Under the threshold: registering is voluntary. Keep watching.")+'</p><table><tr><th>Quarter</th><th>Revenue</th><th>VAT @15.5% (if registered)</th></tr>'+QS.map(function(q){return '<tr><td>'+q[0]+'</td><td>'+usd(q[1])+'</td><td>'+usd(Math.round(q[1]*VAT_RATE*100)/100)+'</td></tr>'}).join("")+'</table><p class="note">All figures are example data, not tax advice. VAT shown as 15.5% of revenue, treating revenue as exclusive of VAT.</p></section><a class="btn full alt" href="#/host/growth">Growth &amp; Partnerships brief</a>'};
+V.growth=function(){
+ var fl='<span class="flag">APPROVAL NEEDED</span>';
+ return '<button class="back" data-go="#/host">&larr; Host</button><h1 class="h-title">Growth &amp; Partnerships</h1><div class="panel dark" id="growth"><p class="note" style="margin-top:0"><b>Research only, updated '+G.updated+'.</b> Nothing was signed up for, applied to, posted or contacted. Every step marked '+fl+' needs Elton\'s explicit go-ahead first. Not legal or tax advice. Full brief: <b>PARTNERSHIPS.md</b> in the repo.</p></div>'+
+ '<section class="panel"><h2>Top findings</h2><ol class="steps">'+G.top.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ol></section>'+
+ '<section class="panel" id="plat"><h2>Platforms</h2>'+G.plat.map(function(p){return '<div class="check"><span><b>'+esc(p[0])+'</b><br><span class="note"><b>Affiliate:</b> '+esc(p[1])+'<br><b>Listing:</b> '+esc(p[2])+'<br><b>Connectivity:</b> '+esc(p[3])+'</span></span></div>'}).join("")+'<p class="note">Several rates come from third-party write-ups. Confirm in each programme\'s terms.</p></section>'+
+ '<section class="panel" id="chan"><h2>Ways to reach visitors</h2>'+G.chan.map(function(c){return '<div class="check"><span><b>'+esc(c[0])+'</b> '+fl+'<br><span class="note">'+esc(c[1])+'<br>Needs approval for: '+esc(c[2])+'</span></span></div>'}).join("")+'</section>'+
+ '<section class="panel" id="approvals"><h2>Steps that need Elton\'s approval</h2><ul class="menu">'+G.steps.map(function(s){return '<li><span><b>'+esc(s[0])+'</b><br><span class="note">'+esc(s[1])+'</span></span>'+fl+'</li>'}).join("")+'</ul></section>'};
+V.credits=function(){var ids=Object.keys(CR);
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Photo credits</h1><div class="panel" id="credits"><p class="note" style="margin-top:0">All '+ids.length+' photos come from <b>Wikimedia Commons</b> under free licences (CC BY, CC BY-SA, CC0 or public domain). Files are stored on this site, never hotlinked. Photos were cropped, resized and compressed; adapted photos keep their original licences. Some pictures show nearby places, as captioned.</p><ol class="creds">'+ids.map(function(i){var c=CR[i];return '<li data-credit="'+i+'"><b>'+esc(c[0])+'</b><br>Author: '+esc(c[1])+' · Licence: <a href="'+esc(c[3])+'" rel="noopener" target="_blank">'+esc(c[2])+'</a> · <a href="'+esc(c[4])+'" rel="noopener" target="_blank">Source</a></li>'}).join("")+'</ol></div>'};
+
+/* reel */
+var raf=0;
+function stopReel(){if(raf)cancelAnimationFrame(raf);raf=0}
+function startReel(){
+ var el=$("#reel");if(!el)return;
+ var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var userPaused=rm||document.body.classList.contains("lite"),hold=false,pos=0,last=0,t0=0,rel=0,btn=$("#reelbtn");
+ function setBtn(){btn.textContent=userPaused?"Play reel":"Pause reel";btn.setAttribute("aria-pressed",String(userPaused))}
+ setBtn();
+ btn.addEventListener("click",function(){userPaused=!userPaused;setBtn()});
+ function hd(){clearTimeout(rel);hold=true}
+ function rl(d){clearTimeout(rel);rel=setTimeout(function(){hold=false},d)}
+ el.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")hd()});
+ el.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")rl(0)});
+ el.addEventListener("touchstart",hd,{passive:true});
+ el.addEventListener("touchend",function(){rl(2500)},{passive:true});
+ el.addEventListener("focusin",hd);el.addEventListener("focusout",function(){rl(0)});
+ function S(){return el.scrollWidth/3}
+ el.scrollLeft=S();pos=el.scrollLeft;last=pos;
+ function tick(ts){
+  var dt=t0?Math.min(64,ts-t0):16;t0=ts;var s=S();
+  if(Math.abs(el.scrollLeft-last)>1.5)pos=el.scrollLeft;
+  if(!userPaused&&!hold&&!document.hidden)pos+=dt*0.035;
+  if(pos>=s*2.5){pos-=s}else if(pos<s*0.5){pos+=s}
+  if(Math.abs(pos-el.scrollLeft)>0.01)el.scrollLeft=pos;
+  last=el.scrollLeft;raf=requestAnimationFrame(tick)}
+ raf=requestAnimationFrame(tick);
+}
 
 /* router */
-var TAB={stays:"stays",stay:"stays",book:"stays",pay:"stays",done:"stays",redirect:"stays",food:"food","do":"do",payments:"payments",host:"host",licence:"host",dash:"host"};
+var TAB={explore:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore"};
 var redirTimer=null;
+var ALIAS={stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
- clearTimeout(redirTimer);
- var h=(location.hash||"#/stays").replace(/^#\/?/,"").split("/"),name=h[0]||"stays";
- if(name==="host"&&h[1])name=h[1]==="licence"?"licence":"dash";
- if(!V[name])name="stays";
- app.innerHTML=V[name](h[1]);
+ clearTimeout(redirTimer);stopReel();
+ var h=(location.hash||"#/explore").replace(/^#\/?/,"").split("/"),name=h[0]||"explore",arg=h[1];
+ if(ALIAS[name])name=ALIAS[name];
+ if(name==="host"&&arg)name=arg==="licence"?"licence":arg==="growth"?"growth":"dash";
+ if(name==="d"&&!arg)name="dests";
+ if(!V[name])name="explore";
+ app.innerHTML=V[name](arg);
  var t=TAB[name];
  Array.prototype.forEach.call(document.querySelectorAll("#tabs a"),function(a){if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  window.scrollTo(0,0);
+ if(name==="explore")startReel();
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
 window.addEventListener("hashchange",route);
 app.addEventListener("click",function(e){
- var t=e.target.closest("[data-city],[data-go],[data-method],[data-rbook],[data-abook],[data-rconfirm]");if(!t)return;
- if(t.dataset.city){state.city=t.dataset.city;app.innerHTML=V.stays()}
+ var t=e.target.closest("[data-filter],[data-go],[data-method],[data-rbook],[data-abook],[data-rconfirm]");if(!t)return;
+ if(t.dataset.filter){state.filter=t.dataset.filter;stopReel();var y=window.scrollY;app.innerHTML=V.explore();startReel();window.scrollTo(0,y)}
  else if(t.dataset.go){location.hash=t.dataset.go}
  else if(t.dataset.method){state.book.method=t.dataset.method;Array.prototype.forEach.call(app.querySelectorAll("[data-method]"),function(b){b.setAttribute("aria-pressed",String(b===t))})}
  else if(t.dataset.rbook){var id=t.dataset.rbook;$("#rb"+id).innerHTML='<label for="rt'+id+'">Time</label><select id="rt'+id+'"><option>12:30</option><option>13:30</option><option>19:00</option><option>20:00</option></select><label for="rp'+id+'">Party size</label><select id="rp'+id+'"><option>2</option><option>4</option><option>6</option></select><button class="btn" data-rconfirm="'+id+'" style="margin-top:10px">Confirm booking</button>'}
- else if(t.dataset.rconfirm){var i=t.dataset.rconfirm;$("#rb"+i).innerHTML='<p class="never" role="status" data-confirmed="rest">Table booked for '+esc($("#rp"+i).value)+' at '+esc($("#rt"+i).value)+'. Demo only. Pay at the restaurant.</p>'}
- else if(t.dataset.abook){$("#ab"+t.dataset.abook).innerHTML='<b data-confirmed="act">Reserved (demo). Pay the operator via Pesepay at checkout. Dzoka never holds money.</b>'}
+ else if(t.dataset.rconfirm){var i=t.dataset.rconfirm,f=FOOD.filter(function(x){return x.id==i})[0],party=$("#rp"+i).value,tm=$("#rt"+i).value;$("#rb"+i).innerHTML='<p class="never" role="status" data-confirmed="rest">Table booked for '+esc(party)+' at '+esc(tm)+'. Demo only. Pay at the restaurant.</p>';state.trips.push({kind:"table",title:"Table at "+f.name,detail:f.place+" · party of "+party+" at "+tm+" (demo)"})}
+ else if(t.dataset.abook){var a=ACTS.filter(function(x){return x.id==t.dataset.abook})[0];$("#ab"+a.id).innerHTML='<b data-confirmed="act">Reserved (demo). Pay the operator via Pesepay at checkout. Dzoka never holds money.</b>';state.trips.push({kind:"activity",title:a.name,detail:dest(a.dest).name+" · "+usd(a.price)+" per person (demo)"})}
 });
 app.addEventListener("submit",function(e){
  e.preventDefault();var f=e.target;
@@ -114,13 +152,12 @@ app.addEventListener("submit",function(e){
  else if(f.id==="licform"){state.host.reg=$("#lr").value;state.host.cat=$("#lc").value;state.host.exp=$("#le").value;var fl=$("#lf").files;state.host.file=fl&&fl[0]?fl[0].name:"";location.hash="#/host/dash"}
 });
 app.addEventListener("click",function(e){
- if(e.target.id==="paynow"){var r=state.receipt;r.ref="DZK-DEMO-"+String(1000+Math.floor(Math.random()*9000));location.hash="#/done"}
+ if(e.target.id==="paynow"){var r=state.receipt;r.ref="DZK-DEMO-"+String(1000+Math.floor(Math.random()*9000));var s=STAYS.filter(function(x){return x.id==r.stay})[0];state.trips.push({kind:"stay",title:s.name+" ("+r.ref+")",detail:s.place+" · "+r.in+" to "+r.out+" · "+r.nights+" night(s) · paid via "+r.method+" (mock)"});location.hash="#/done"}
 });
 app.addEventListener("change",function(e){
  var c=e.target.dataset&&e.target.dataset.check;if(c===undefined)return;state.checks[c]=e.target.checked;
  var n=CHECKS.filter(function(x,i){return state.checks[i]}).length;$("#prog").innerHTML="<b>"+n+" of "+CHECKS.length+" done</b>";
 });
-$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off")});
-if(!location.hash)location.hash="#/stays";else route();
-if(location.hash==="#/stays")route();
+$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#reel"))route()});
+if(!location.hash)location.hash="#/explore";else route();
 })();
