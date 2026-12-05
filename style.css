@@ -110,3 +110,11 @@ body.lite .ph,body.lite .reel-card .ph,body.lite .dcard .ph{display:none}
 body.lite .reel-card{height:auto;min-height:70px;background:var(--paper);color:var(--ink)}body.lite .rtxt{position:static;background:none}body.lite .rtxt b{color:var(--ink);text-shadow:none}body.lite .rtxt small{color:var(--mute)}
 body.lite .dcard{min-height:60px;background:var(--paper);color:var(--ink)}body.lite .dtxt{position:static;background:none}body.lite .dtxt b{color:var(--ink);text-shadow:none}
 @media(prefers-reduced-motion:reduce){.reel-card{transform:none!important}}
+
+.flyer.real{border-style:dashed;background:#F4FFFB}
+.realtag{display:inline-block;margin:0 0 6px;background:var(--spray);color:var(--ink);font:700 11px var(--body);letter-spacing:.04em;padding:4px 7px;border:2px solid var(--ink);border-radius:2px}
+.photonote{font-style:italic;margin:4px 0}
+.srcs{margin:6px 0 10px;font-size:13px}.srcs summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:32px}.srcs a{color:#0a5a8a;word-break:break-word}
+.btn[disabled]{background:#cfc6b4;color:#5A4630;border-style:dashed;box-shadow:none;cursor:not-allowed;font-size:18px}
+.h-sub .mini{margin-left:8px;text-decoration:none;display:inline-block;font-size:12px}
+body.lite .flyer.real .ph{display:none}
