@@ -15,7 +15,7 @@ Legend: **[APPROVAL NEEDED]** = a step that needs Elton's explicit go-ahead befo
 5. **The cheapest, safest early distribution is ZTA and industry channels plus diaspora communities**: ZTA's Sanganai/Hlanganani expo, tourism association directories, and diaspora Facebook groups, all of which need Elton's approval before any contact or posting.
 6. **Revenue model caution.** Dzoka never holds money, so income would be affiliate commission or a referral fee paid by hosts, not a cut of payments. Check with a lawyer and with Pesepay before charging anything.
 
-7. **Real hotels and lodges are in the demo with no relationship to them: needs Elton's approval before any public launch.** The demo shows 14 real, well-known places in Harare, Victoria Falls, Chiredzi and Gonarezhou, each labelled "Real place · not affiliated with Dzoka · demo only", with no prices, ratings, ZTA badges or booking. Before any public launch, showing their names and photos needs each business's permission or a listing partnership, plus a check on trademarks and on photo use. See section 7.
+7. **Two-tier content rule (needs Elton's approval to move beyond placeholders).** Natural and heritage attractions (the Falls, Batoka Gorge, Great Zimbabwe, Gonarezhou and so on) get full pages, because they are public places. Real businesses (hotels, lodges, restaurants, tour operators) appear only after Elton secures each one's permission or a listing partnership. Until then the demo shows generic "Example" placeholders, labelled "Demo placeholder · example only · real businesses appear only with their permission". See section 7.
 
 ---
 
@@ -87,7 +87,7 @@ Sources: [Booking.com affiliate commission](https://affiliates.support.booking.c
 | Join or post in any Facebook group, send DMs | Public posting under Elton's name |
 | Create or post on Instagram, TikTok or Google profiles | New accounts, public content |
 | Pay for ads, creators, expo stands or directory memberships | Spending |
-| Keep real hotels' and lodges' names and photos in any public version: ask each for permission or agree a listing partnership, and check trademarks and photo use | Using other businesses' names, brands and photos; legal and brand risk |
+| Ask any real hotel, lodge, restaurant or operator for permission to appear (name and photos), or agree a listing partnership, and check trademarks and photo use; until then show only generic placeholders | Using other businesses' names, brands and photos; legal and brand risk |
 | Replace the demo ZTA numbers with real ones | Real data; verify with ZTA first |
 
 ## 6. Gaps and cautions
@@ -97,29 +97,14 @@ Sources: [Booking.com affiliate commission](https://affiliates.support.booking.c
 - The Tourism Act commencement date is unknown. Use the demo's compliance badges as a concept only until real ZTA verification exists.
 - Dzoka's mock ZTA numbers (ZTA-DEMO-xxxx) are invented and must never be shown as real.
 
-## 7. Real places in the demo: sources, caveats and approvals
+## 7. Two-tier content rule: attractions versus businesses
 
-Added in round 3. These are real businesses. Dzoka has **no relationship** with any of them, so the demo shows each with the label "Real place · not affiliated with Dzoka · demo only", a disabled "Not bookable (demo)" button, and **no prices, ratings, reviews or ZTA badges**.
+**Tier 1: natural and heritage attractions get full pages.** The Victoria Falls, Batoka Gorge, Great Zimbabwe, Matobo Hills, Hwange, Mana Pools, Lake Kariba, the Eastern Highlands, Gonarezhou and similar public places. Photos are free-licence Wikimedia Commons images, stored locally and credited on the photo and on the Photo credits page.
 
-**Needs Elton's approval before any public launch:** showing real hotels' and lodges' names and photos needs either each business's permission or a listing partnership, plus a check on trademarks (names and logos) and on photo use. Photos here are free-licence Wikimedia Commons images (stored locally, credited on the photo and on the Photo credits page); none comes from a hotel's own site. A free photo licence covers the photographer's work, not the hotel's trademark, and some photos show only the surroundings.
+**Tier 2: real businesses appear only with permission.** Hotels, lodges, restaurants and tour operators are not shown by name or with their photos until Elton secures each business's permission or agrees a listing partnership, and a trademark and photo-use check is done. **That outreach is an approval item for Elton; nothing has been contacted.**
 
-| Place | Where | Sources used | Caveat |
-|---|---|---|---|
-| Hyatt Regency Harare The Meikles (Meikles Hotel) | Harare | New Ziana (Oct 2026), The Herald, Construction Review | Branding changed recently; photo is Africa Unity Square, not the hotel |
-| Rainbow Towers Hotel | Harare | Rhodesian Study Circle, The Herald, Zim Now | Photo is a low-quality 2005 snapshot (then the Sheraton) |
-| Holiday Inn Harare | Harare | Skyscanner, HotelPlanner listings | Booking-site listings only; photo is the street |
-| Cresta Jameson Hotel | Harare | TravelAge West, Trip.com | Booking-site listings only; photo is Harare Gardens |
-| The Victoria Falls Hotel | Victoria Falls | Wikipedia, hotel history page | Photo shows the hotel |
-| Ilala Lodge Hotel | Victoria Falls | Lodge site, Private Tours Cape Town, Uyaphi | Photo is the rainforest at the Falls |
-| Victoria Falls Safari Lodge | Victoria Falls | Lodge site, fact sheet, Private Tours Cape Town | Distance varies by source; photo is Zambezi National Park wildlife |
-| The Elephant Camp | Victoria Falls / Batoka Gorge | Wild Horizons, Siyabona | Sources disagree on exact setting; photo is the gorge |
-| The Kingdom at Victoria Falls | Victoria Falls | DestinationZw, Namibweb | Directory facts; photo shows the gate and sign |
-| Chilo Gorge Safari Lodge | Gonarezhou | Yellow Zebra, Timbuktu Travel, Safari Consultants | Old photo; boundary position varies by source |
-| Singita Pamushana Lodge | Malilangwe, near Gonarezhou | Uyaphi, Siyabona | Suite count differs by source; photo is Gonarezhou, not the lodge |
-| Humani Lodge, Save Valley Conservancy | Lowveld | Savé Valley Conservancy visitor page | 2026 operating status unconfirmed; photo is the Save River upstream |
-| Swimuwini Rest Camp | Gonarezhou | Visit Gonarezhou, See.Africa | Whether units are open was not confirmed |
-| The Nesbitt Arms | Chiredzi | DirectHotels, momondo | Booking-site listings only; photo is sugarcane fields |
+**What the demo shows today.** Fourteen generic placeholders, named like "Example: heritage hotel, Victoria Falls" and grouped under "Example stays (placeholders)" (page `#/examples`, and a section on the Harare, Victoria Falls, Batoka Gorge and Gonarezhou pages). Each is labelled "Demo placeholder · example only · real businesses appear only with their permission", has a disabled "Not bookable (demo)" button, and has no ZTA badge, price or rating. Their photos show the destination setting only; no photo shows a specific business. The mock stays and restaurants also use generic descriptive names, so none matches a real business.
 
-**Left out on purpose:** Crowne Plaza Harare (Monomotapa), because a November 2025 New Ziana report says the government bought it to house legislators; Mahenye Lodge, because one agent suggests it no longer operates. Aggregator prices and ratings were seen during research and deliberately **not** reused.
+**Where the research went.** The earlier research on 14 real hotels and lodges (with sources and caveats) was moved out of this repo into Elton's private notes, so it can be used for permission outreach later. No business names are kept in this repo.
 
-**Batoka Gorge** is a destination in the demo: Class IV and V rafting below the Victoria Falls Bridge, with rafting operators describing a low-water season of roughly July to January and cliffs up to about 200 m (sources vary). A 2.4 GW Batoka Gorge hydropower scheme is proposed and not built (Wikipedia, Zambezi River Authority). The rafting listing in the demo is a **mock** with an example price, not from any real operator.
+**Batoka Gorge** is a destination: Class IV and V rafting below the Victoria Falls Bridge, with rafting operators describing a low-water season of roughly July to January and cliffs up to about 200 m (sources vary). A 2.4 GW hydropower scheme is proposed and not built (Wikipedia, Zambezi River Authority). The rafting listing in the demo is a **mock** with an example price, not from any real operator.

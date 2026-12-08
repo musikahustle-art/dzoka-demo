@@ -135,23 +135,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:var(--s2)
 .hero h1,#detail h1{font-size:28px!important;letter-spacing:-.025em}
 
 /* real places */
-.flyer.real{border-color:rgba(224,188,138,.28)}
-.flyer.real::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--terra),var(--sand) 55%,var(--edge));opacity:.8}
-.realtag{display:inline-block;margin:0 0 var(--s2);background:rgba(251,241,223,.07);color:var(--cream);font:600 11px/1.3 var(--body);letter-spacing:.01em;padding:5px 10px;border:1px solid var(--line2);border-radius:var(--pill)}
+.flyer.example{border-color:rgba(224,188,138,.28)}
+.flyer.example::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--terra),var(--sand) 55%,var(--edge));opacity:.8}
+.extag{display:inline-block;margin:0 0 var(--s2);background:rgba(251,241,223,.07);color:var(--cream);font:600 11px/1.3 var(--body);letter-spacing:.01em;padding:5px 10px;border:1px solid var(--line2);border-radius:var(--pill)}
 .photonote{font-style:normal;color:var(--dim);margin:var(--s1) 0}
-.srcs{margin:var(--s2) 0 var(--s4);font-size:13px}.srcs summary{cursor:pointer;font-weight:600;color:var(--sand);padding:var(--s2) 0;min-height:36px}.srcs a{color:var(--sand);word-break:break-word}
+
 
 /* Lite mode: flat, no photos, no gradients, no blur */
 body.lite{background:var(--bg);background-image:none}
 body.lite .flyer,body.lite .panel,body.lite .panel.dark{background:var(--surface);box-shadow:none}
-body.lite .flyer.real::after,body.lite .top::after{display:none}
+body.lite .flyer.example::after,body.lite .top::after{display:none}
 body.lite .tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 body.lite .btn,body.lite .reel-card,body.lite .dcard{box-shadow:none}
 body.lite .btn{background:var(--terra-btn)}
 body.lite .rtxt,body.lite .dtxt{background:none;border:0;position:static}
 body.lite *{animation:none!important;transition:none!important}
 body.lite .gal{display:none}
-body.lite .ph,body.lite .reel-card .ph,body.lite .dcard .ph,body.lite .flyer.real .ph{display:none}
+body.lite .ph,body.lite .reel-card .ph,body.lite .dcard .ph,body.lite .flyer.example .ph{display:none}
 body.lite .reel-card{height:auto;min-height:72px;background:var(--surface)}
 body.lite .dcard{min-height:64px;background:var(--surface)}
 body.lite .rtxt{padding:var(--s3)}body.lite .dtxt{padding:var(--s3)}

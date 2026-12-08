@@ -25,13 +25,12 @@ function actCard(a){return '<article class="flyer act" data-act="'+a.id+'">'+pho
 function destCard(d,cls){return '<a class="dcard '+(cls||"")+'" href="#/d/'+d.id+'" data-dest="'+d.id+'">'+photo(d.photos[0],"dimg")+'<span class="dtxt"><b>'+esc(d.name)+'</b><small>'+esc(d.tag)+'</small></span></a>'}
 function reelCard(d,clone){return '<a class="reel-card" href="#/d/'+d.id+'" data-dest="'+d.id+'"'+(clone?' data-clone="1" aria-hidden="true" tabindex="-1"':"")+'>'+photo(d.photos[0],"rimg")+'<span class="rtxt"><b>'+esc(d.name)+'</b><small>'+esc(d.region)+'</small></span></a>'}
 
-function realFor(id){return D.REAL.filter(function(r){return r.dest===id||r.also.indexOf(id)>=0})}
-function realCard(r){var d=dest(r.dest);
- return '<article class="flyer real" data-real="'+r.id+'">'+photo(r.photo,"card")+'<div class="pad"><p class="realtag">Real place · not affiliated with Dzoka · demo only</p><h3>'+esc(r.name)+'</h3><p class="meta">'+esc(r.type)+' · '+esc(r.loc)+'</p><p>'+esc(r.desc)+'</p><p class="note photonote">'+(r.shows==="place"?"Photo shows this place.":"Photo shows the setting only, not this place.")+'</p>'+(r.note?'<p class="note">'+esc(r.note)+'</p>':"")+
- '<details class="srcs"><summary>Sources</summary><ul>'+r.src.map(function(x){return '<li><a href="'+esc(x[1])+'" rel="noopener" target="_blank">'+esc(x[0])+'</a></li>'}).join("")+'</ul></details>'+
- '<button class="btn" type="button" disabled aria-disabled="true">Not bookable (demo)</button><p class="note">No prices or ratings are shown. Dzoka has no relationship with this business and cannot book it.</p></div></article>'}
-function realSection(id){var l=realFor(id);if(!l.length)return "";
- return '<h2 class="h-sub" id="real-places">Real places nearby</h2><p class="note" style="color:var(--mist)">Well-known places researched from public sources. They are not Dzoka partners and cannot be booked here.</p>'+l.map(realCard).join("")}
+function exFor(id){return D.EXAMPLES.filter(function(r){return r.dest===id||r.also.indexOf(id)>=0})}
+function exCard(r){
+ return '<article class="flyer example" data-example="'+r.id+'">'+photo(r.photo,"card")+'<div class="pad"><p class="extag">Demo placeholder · example only · real businesses appear only with their permission</p><h3>'+esc(r.name)+'</h3><p class="meta">'+esc(r.type)+' · '+esc(r.loc)+'</p><p>'+esc(r.desc)+'</p><p class="note photonote">Photo shows the destination setting, not a business.</p>'+
+ '<button class="btn" type="button" disabled aria-disabled="true">Not bookable (demo)</button><p class="note">No prices or ratings are shown. This is an invented example and cannot be booked.</p></div></article>'}
+function exSection(id){var l=exFor(id);if(!l.length)return "";
+ return '<h2 class="h-sub" id="example-stays">Example stays (placeholders)</h2><p class="note" style="color:var(--mist)">Made-up examples of the kinds of places visitors can stay. They are not real businesses and cannot be booked here.</p>'+l.map(exCard).join("")}
 
 /* views */
 var V={};
@@ -43,22 +42,22 @@ V.explore=function(){
  var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
  return '<section class="reelwrap" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="reelbtn" type="button" aria-pressed="false">Pause reel</button></div><div class="reel" id="reel" tabindex="0" aria-label="Highlights reel: swipe or scroll sideways"><div class="track" id="track">'+strip(false)+strip(true)+strip(true)+'</div></div><p class="note" id="reelnote" style="color:var(--mist)">'+reel.length+' highlights. Swipe, or tap one to open its destination page.</p></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
- '<section id="realintro" class="panel"><h2>Real places</h2><p>Well-known hotels and lodges in Harare, Victoria Falls and the Lowveld, researched from public sources. They are not Dzoka partners and cannot be booked here.</p><a class="btn alt full" href="#/real">See '+D.REAL.length+' real places</a></section>'+
+ '<section id="exintro" class="panel"><h2>Example stays (placeholders)</h2><p>Generic examples of the kinds of hotels and lodges visitors find in Harare, Victoria Falls and the Lowveld. They are placeholders, not real businesses, and cannot be booked here.</p><a class="btn alt full" href="#/examples">See '+D.EXAMPLES.length+' example stays</a></section>'+
  '<section id="stays"><h2 class="h-sub">Stays you can trust</h2><p class="lede">Only hosts registered with the Zimbabwe Tourism Authority (ZTA) appear here. Demo numbers only.</p><div class="chips" role="group" aria-label="Filter stays by destination">'+chips+'</div><p class="note" id="count" style="color:var(--mist)">Showing '+list.length+' of '+STAYS.length+' stays'+(state.filter==="All"?"":" in "+dest(state.filter).name)+'</p>'+list.map(stayCard).join("")+'</section>'+
  '<p class="note" style="color:var(--mist)">Things to do, food and payments live inside each destination and stay. <a href="#/credits">Photo credits</a></p>';
 };
-V.real=function(){var seen=[],out="";D.REAL.forEach(function(r){if(seen.indexOf(r.dest)<0)seen.push(r.dest)});
- seen.forEach(function(id){var d=dest(id);out+='<h2 class="h-sub">'+esc(d.name)+' <a class="mini" href="#/d/'+d.id+'">Open page</a></h2>'+D.REAL.filter(function(r){return r.dest===id}).map(realCard).join("")});
- return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Real places</h1><div class="panel dark" id="realnote"><p class="note" style="margin-top:0"><b>Real businesses, no relationship.</b> Dzoka is not affiliated with any place on this page. No fake ZTA badges, prices or ratings are shown and nothing can be booked. Before any public launch, using their names and photos needs their permission or a listing partnership (see <a href="#/host/growth" style="color:var(--spray)">Growth &amp; Partnerships</a>).</p></div>'+out};
+V.examples=function(){var seen=[],out="";D.EXAMPLES.forEach(function(r){if(seen.indexOf(r.dest)<0)seen.push(r.dest)});
+ seen.forEach(function(id){var d=dest(id);out+='<h2 class="h-sub">'+esc(d.name)+' <a class="mini" href="#/d/'+d.id+'">Open page</a></h2>'+D.EXAMPLES.filter(function(r){return r.dest===id}).map(exCard).join("")});
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Example stays (placeholders)</h1><div class="panel dark" id="examplenote"><p class="note" style="margin-top:0"><b>Invented examples.</b> Nothing on this page is a real business, and nothing can be booked. No ZTA badges, prices or ratings are shown. Real hotels, lodges and operators will appear only after they give permission or agree a listing partnership (see <a href="#/host/growth" style="color:var(--spray)">Growth &amp; Partnerships</a>).</p></div>'+out};
 V.dests=function(){var a=DEST.filter(function(d){return d.reel}),b=DEST.filter(function(d){return !d.reel});
- return '<h1 class="h-title">Destinations</h1><p class="lede">Pick a place. Each page covers what it is, the best time, how to get there, and stays, things to do and food nearby.</p><h2 class="h-sub">Highlights</h2><div class="dgrid" id="dlist">'+a.map(function(d){return destCard(d)}).join("")+'</div><h2 class="h-sub">Cities and rural stays</h2><div class="dgrid">'+b.map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/real">Real places (not affiliated)</a></p>'};
+ return '<h1 class="h-title">Destinations</h1><p class="lede">Pick a place. Each page covers what it is, the best time, how to get there, and stays, things to do and food nearby.</p><h2 class="h-sub">Highlights</h2><div class="dgrid" id="dlist">'+a.map(function(d){return destCard(d)}).join("")+'</div><h2 class="h-sub">Cities and rural stays</h2><div class="dgrid">'+b.map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/examples">Example stays (placeholders)</a></p>'};
 V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
  return '<button class="back" data-go="#/d">&larr; Destinations</button><article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+
  sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
  '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
- realSection(d.id)+
+ exSection(d.id)+
  '<h2 class="h-sub" id="nearby-do">Things to do</h2>'+(ac.length?ac.map(actCard).join(""):'<p class="note" style="color:var(--mist)">No mock activities here yet.</p>')+
  '<h2 class="h-sub" id="eat">Eat nearby</h2>'+(fd.length?fd.map(foodCard).join(""):'<p class="note" style="color:var(--mist)">No mock restaurants here yet. Ask your host about meals.</p>')+'</article>'};
 V.stay=function(id){var s=STAYS.filter(function(x){return x.id==id})[0];if(!s)return V.explore();var d=dest(s.dest);
@@ -97,7 +96,7 @@ V.growth=function(){
  '<section class="panel" id="chan"><h2>Ways to reach visitors</h2>'+G.chan.map(function(c){return '<div class="check"><span><b>'+esc(c[0])+'</b> '+fl+'<br><span class="note">'+esc(c[1])+'<br>Needs approval for: '+esc(c[2])+'</span></span></div>'}).join("")+'</section>'+
  '<section class="panel" id="approvals"><h2>Steps that need Elton\'s approval</h2><ul class="menu">'+G.steps.map(function(s){return '<li><span><b>'+esc(s[0])+'</b><br><span class="note">'+esc(s[1])+'</span></span>'+fl+'</li>'}).join("")+'</ul></section>'};
 V.credits=function(){var ids=Object.keys(CR);
- return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Photo credits</h1><div class="panel" id="credits"><p class="note" style="margin-top:0">All '+ids.length+' photos come from <b>Wikimedia Commons</b> under free licences (CC BY, CC BY-SA, CC0 or public domain). Files are stored on this site, never hotlinked. Photos were cropped, resized and compressed; adapted photos keep their original licences. Some pictures show nearby places, or only the setting of a real place, as captioned.</p><ol class="creds">'+ids.map(function(i){var c=CR[i];return '<li data-credit="'+i+'"><b>'+esc(c[0])+'</b><br>Author: '+esc(c[1])+' · Licence: <a href="'+esc(c[3])+'" rel="noopener" target="_blank">'+esc(c[2])+'</a> · <a href="'+esc(c[4])+'" rel="noopener" target="_blank">Source</a></li>'}).join("")+'</ol></div>'};
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Photo credits</h1><div class="panel" id="credits"><p class="note" style="margin-top:0">All '+ids.length+' photos come from <b>Wikimedia Commons</b> under free licences (CC BY, CC BY-SA, CC0 or public domain). Files are stored on this site, never hotlinked. Photos were cropped, resized and compressed; adapted photos keep their original licences. Some pictures show nearby places, or only the setting, as captioned.</p><ol class="creds">'+ids.map(function(i){var c=CR[i];return '<li data-credit="'+i+'"><b>'+esc(c[0])+'</b><br>Author: '+esc(c[1])+' · Licence: <a href="'+esc(c[3])+'" rel="noopener" target="_blank">'+esc(c[2])+'</a> · <a href="'+esc(c[4])+'" rel="noopener" target="_blank">Source</a></li>'}).join("")+'</ol></div>'};
 
 /* reel */
 var raf=0;
@@ -129,9 +128,9 @@ function startReel(){
 }
 
 /* router */
-var TAB={explore:"explore",real:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore"};
+var TAB={explore:"explore",examples:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore"};
 var redirTimer=null;
-var ALIAS={stays:"explore",food:"d","do":"d",payments:"trips"};
+var ALIAS={real:"examples",stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
  clearTimeout(redirTimer);stopReel();
  var h=(location.hash||"#/explore").replace(/^#\/?/,"").split("/"),name=h[0]||"explore",arg=h[1];
