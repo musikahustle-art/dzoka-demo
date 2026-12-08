@@ -4,22 +4,22 @@
    Scale: radius 8 / 12 / 16 / 20 / pill; spacing 4 / 8 / 12 / 16 / 24 / 32 / 48. */
 @font-face{font-family:Manrope;src:url(fonts/manrope-latin-var.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 :root{
- color-scheme:dark;
- --bg:#0E0907;--bg2:#140E0B;--surface:#1A1310;--surface2:#231A15;--surface3:#2D2219;
- --line:rgba(251,241,223,.10);--line2:rgba(251,241,223,.20);
- --text:#FBF1DF;--muted:#BCAB95;--dim:#948470;
- --terra:#C2552B;--terra-hi:#E8703F;--sand:#E0BC8A;--cream:#FBF1DF;--brown:#33190F;--edge:#D6FF2F;
+ color-scheme:light;
+ --bg:#E6DCCB;--bg2:#DCCFB9;--surface:#EFE6D6;--surface2:#F6EFE2;--surface3:#D5C7AF;
+ --line:rgba(51,25,15,.16);--line2:rgba(51,25,15,.32);
+ --text:#2B150B;--muted:#4F3B2B;--dim:#5E4838;
+ --terra:#C2552B;--terra-hi:#E8703F;--sand:#E0BC8A;--cream:#FBF1DF;--brown:#33190F;--edge:#4F6A00;
  --r1:8px;--r2:12px;--r3:16px;--r4:20px;--pill:999px;
  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
- --shadow:0 1px 0 rgba(251,241,223,.04) inset,0 12px 32px -14px rgba(0,0,0,.7);
+ --shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 24px -14px rgba(51,25,15,.4);
  --terra-btn:#B04A24;--grad-terra:linear-gradient(135deg,#B04A24,#933716);
  --mist:var(--muted);--spray:var(--accent-text);
- --accent-text:#E0BC8A;--tint:rgba(251,241,223,.07);--paneltint:rgba(194,85,43,.16);--glow:rgba(194,85,43,.14);
- --pressed-bg:#E0BC8A;--pressed-fg:#33190F;--alt-bg:#E0BC8A;--alt-fg:#33190F;--btn-ghost-fg:var(--text);
- --tab-bg:rgba(26,19,16,.94);--tab-glass:linear-gradient(180deg,rgba(45,34,25,.78),rgba(26,19,16,.7));--tab-on-bg:#FBF1DF;--tab-on-fg:#33190F;
- --demo-bg:#241610;--demo-fg:#E0BC8A;--err:#FF9A7A;--wall:#FBF1DF;--wall-op:.06;--ovl-sub:#D3C3AC;--ovl-ink:#FBF1DF;
+ --accent-text:#7E3012;--tint:rgba(51,25,15,.07);--paneltint:rgba(194,85,43,.12);--glow:rgba(194,85,43,.08);
+ --pressed-bg:#33190F;--pressed-fg:#FBF1DF;--alt-bg:#D2A86E;--alt-fg:#2B150B;--btn-ghost-fg:var(--text);
+ --tab-bg:rgba(246,239,226,.96);--tab-glass:linear-gradient(180deg,rgba(246,239,226,.88),rgba(239,230,214,.82));--tab-on-bg:#33190F;--tab-on-fg:#FBF1DF;
+ --demo-bg:#D4C5AA;--demo-fg:#3E1E10;--err:#9E2A0A;--wall:#33190F;--wall-op:.06;--ovl-sub:#D3C3AC;--ovl-ink:#FBF1DF;
  --body:Manrope,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--disp:var(--body)}
-/* themes: dark is the default (:root); light and sand override the variables only */
+/* themes: sand is the default (:root, round 6); dark and light override the variables only */
 html[data-theme=light]{
  color-scheme:light;
  --bg:#FBF7F0;--bg2:#F2EADC;--surface:#F7F0E4;--surface2:#FFFDF9;--surface3:#E9DFCD;
@@ -30,16 +30,36 @@ html[data-theme=light]{
  --pressed-bg:#33190F;--pressed-fg:#FBF1DF;--alt-bg:#E0BC8A;--alt-fg:#33190F;
  --tab-bg:rgba(255,253,249,.96);--tab-glass:linear-gradient(180deg,rgba(255,253,249,.88),rgba(247,240,228,.82));--tab-on-bg:#33190F;--tab-on-fg:#FBF1DF;
  --demo-bg:#EBDDC3;--demo-fg:#4A2312;--err:#A8310F;--wall:#33190F;--wall-op:.055;--edge:#5A7A00}
-html[data-theme=sand]{
- color-scheme:light;
- --bg:#E6DCCB;--bg2:#DCCFB9;--surface:#EFE6D6;--surface2:#F6EFE2;--surface3:#D5C7AF;
- --line:rgba(51,25,15,.16);--line2:rgba(51,25,15,.32);
- --text:#2B150B;--muted:#4F3B2B;--dim:#5E4838;
- --shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 24px -14px rgba(51,25,15,.4);
- --accent-text:#7E3012;--tint:rgba(51,25,15,.07);--paneltint:rgba(194,85,43,.12);--glow:rgba(194,85,43,.08);
- --pressed-bg:#33190F;--pressed-fg:#FBF1DF;--alt-bg:#D2A86E;--alt-fg:#2B150B;
- --tab-bg:rgba(246,239,226,.96);--tab-glass:linear-gradient(180deg,rgba(246,239,226,.88),rgba(239,230,214,.82));--tab-on-bg:#33190F;--tab-on-fg:#FBF1DF;
- --demo-bg:#D4C5AA;--demo-fg:#3E1E10;--err:#9E2A0A;--wall:#33190F;--wall-op:.06;--edge:#4F6A00}
+html[data-theme=dark]{ color-scheme:dark;
+ --bg:#0E0907;
+ --bg2:#140E0B;
+ --surface:#1A1310;
+ --surface2:#231A15;
+ --surface3:#2D2219;
+ --line:rgba(251,241,223,.10);
+ --line2:rgba(251,241,223,.20);
+ --text:#FBF1DF;
+ --muted:#BCAB95;
+ --dim:#948470;
+ --shadow:0 1px 0 rgba(251,241,223,.04) inset,0 12px 32px -14px rgba(0,0,0,.7);
+ --accent-text:#E0BC8A;
+ --tint:rgba(251,241,223,.07);
+ --paneltint:rgba(194,85,43,.16);
+ --glow:rgba(194,85,43,.14);
+ --pressed-bg:#E0BC8A;
+ --pressed-fg:#33190F;
+ --alt-bg:#E0BC8A;
+ --alt-fg:#33190F;
+ --tab-bg:rgba(26,19,16,.94);
+ --tab-glass:linear-gradient(180deg,rgba(45,34,25,.78),rgba(26,19,16,.7));
+ --tab-on-bg:#FBF1DF;
+ --tab-on-fg:#33190F;
+ --demo-bg:#241610;
+ --demo-fg:#E0BC8A;
+ --err:#FF9A7A;
+ --wall:#FBF1DF;
+ --wall-op:.06;
+ --edge:#D6FF2F;}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 /* wallpaper: original line-art tile, one SVG used as a mask so every theme can colour it; fixed behind everything, off in Lite and reduced-transparency */

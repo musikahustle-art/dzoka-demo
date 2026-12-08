@@ -177,7 +177,7 @@ app.addEventListener("change",function(e){
 $("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#reel"))route()});
 /* theme: dark (default), light, sand. Set early by an inline script in index.html; saved in localStorage; ?theme=light|sand links work */
 var THEMES={dark:"#0E0907",light:"#FBF7F0",sand:"#E6DCCB"};
-function setTheme(t,save){if(!THEMES[t])t="dark";var h=document.documentElement;h.setAttribute("data-theme",t);
+function setTheme(t,save){if(!THEMES[t])t="sand";var h=document.documentElement;h.setAttribute("data-theme",t);
  Array.prototype.forEach.call(document.querySelectorAll("[data-theme-set]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.themeSet===t))});
  var m=$("#tcolor");if(m)m.setAttribute("content",THEMES[t]);
  if(save){try{localStorage.setItem("dzoka-theme",t)}catch(e){}}}
