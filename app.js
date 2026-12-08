@@ -41,6 +41,7 @@ V.explore=function(){
  var list=STAYS.filter(function(s){return state.filter==="All"||s.dest===state.filter});
  var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
  return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div><p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
+ '<section id="planintro" class="panel dark"><h2>Trip Planner</h2><p>Pin places on a map of Zimbabwe, get a sensible order, and see an example cost range with a stay and activities for each stop.</p><a class="btn full" href="#/plan" id="planlink">Plan a trip</a></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
  '<section id="exintro" class="panel"><h2>Example stays (placeholders)</h2><p>Generic examples of the kinds of hotels and lodges visitors find in Harare, Victoria Falls and the Lowveld. They are placeholders, not real businesses, and cannot be booked here.</p><a class="btn alt full" href="#/examples">See '+D.EXAMPLES.length+' example stays</a></section>'+
  '<section id="stays"><h2 class="h-sub">Stays you can trust</h2><p class="lede">Only hosts registered with the Zimbabwe Tourism Authority (ZTA) appear here. Demo numbers only.</p><div class="chips" role="group" aria-label="Filter stays by destination">'+chips+'</div><p class="note" id="count" style="color:var(--mist)">Showing '+list.length+' of '+STAYS.length+' stays'+(state.filter==="All"?"":" in "+dest(state.filter).name)+'</p>'+list.map(stayCard).join("")+'</section>'+
@@ -54,7 +55,7 @@ V.dests=function(){var a=DEST.filter(function(d){return d.reel}),b=DEST.filter(f
 V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
- return '<button class="back" data-go="#/d">&larr; Destinations</button><article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+
+ return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+
  sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
  '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
  exSection(d.id)+
@@ -132,8 +133,13 @@ function startHero(){
  if(!userPaused){var pre=function(){shows.forEach(function(s){load(s,1)})};if(document.readyState==="complete")setTimeout(pre,400);else window.addEventListener("load",function(){setTimeout(pre,400)},{once:true})}
  sync()}
 
+/* trip planner: plan.js loads on first visit to #/plan so it adds nothing to the first page load */
+var planLoading=false;
+V.plan=function(){if(window.DZPlan)return window.DZPlan.view();
+ if(!planLoading){planLoading=true;var sc=document.createElement("script");sc.src="plan.js";sc.onload=function(){planLoading=false;if(/^#\/plan/.test(location.hash))route()};sc.onerror=function(){planLoading=false;var a=$("#plannote");if(a)a.textContent="The planner could not load. Check your connection and try again."};document.head.appendChild(sc)}
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Trip Planner</h1><p class="note" id="plannote" role="status">Loading the planner&hellip;</p>'};
 /* router */
-var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore"};
+var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore"};
 var redirTimer=null;
 var ALIAS={real:"examples",stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
@@ -147,10 +153,13 @@ function route(){
  var t=TAB[name];
  Array.prototype.forEach.call(document.querySelectorAll("#tabs a"),function(a){if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  window.scrollTo(0,0);
+ if(name!=="d")state.from=null;
+ if(name==="plan"&&window.DZPlan)window.DZPlan.bind();
  if(name==="explore")startHero();
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
 window.addEventListener("hashchange",route);
+app.addEventListener("click",function(e){var fa=e.target.closest("a[data-from]");if(fa)state.from=fa.dataset.from});
 app.addEventListener("click",function(e){
  var t=e.target.closest("[data-filter],[data-go],[data-method],[data-rbook],[data-abook],[data-rconfirm]");if(!t)return;
  if(t.dataset.filter){state.filter=t.dataset.filter;stopHero();var y=window.scrollY;app.innerHTML=V.explore();startHero();window.scrollTo(0,y)}
