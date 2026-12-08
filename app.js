@@ -12,8 +12,8 @@ function zig(n){return "ZiG "+Math.round(n*ZIG).toLocaleString("en-US")}
 var state={filter:"All",book:{in:"",out:"",guests:2,method:"ecocash"},host:{name:"",email:"",reg:"",cat:"Guesthouse",exp:"",file:""},receipt:null,checks:{},trips:[]};
 
 /* photos: local webp files, lazy loaded, credit shown on the picture */
-function photo(id,cls,eager){var c=CR[id];if(!c)return "";
- return '<figure class="ph '+(cls||"")+'"><img src="img/'+id+'.webp" width="'+c[5]+'" height="'+c[6]+'" alt="'+esc(c[0])+'" loading="'+(eager?"eager":"lazy")+'" decoding="async"><figcaption>&copy; '+esc(c[1])+' · '+esc(c[2])+'</figcaption></figure>'}
+function photo(id,cls,eager,defer){var c=CR[id];if(!c)return "";
+ return '<figure class="ph '+(cls||"")+'"><img '+(defer?'data-src':'src')+'="img/'+id+'.webp" width="'+c[5]+'" height="'+c[6]+'" alt="'+esc(c[0])+'" loading="'+(eager?"eager":"lazy")+'" decoding="async"><figcaption>&copy; '+esc(c[1])+' · '+esc(c[2])+'</figcaption></figure>'}
 function gallery(ids){return '<div class="gal" id="gal" aria-label="Photo gallery">'+ids.map(function(i){return photo(i,"slide")}).join("")+'</div><div class="dots">Swipe for more photos ('+ids.length+')</div>'}
 function badge(s){return '<div class="badge" data-reg="'+s.reg+'"><b>ZTA REGISTERED · '+esc(s.cat)+'</b>Reg no. '+s.reg+' <span class="demo">DEMO ONLY</span><br>Expires '+s.exp+' · invented number, not a real registration</div>'}
 function stayPhotos(s){return s.photos||dest(s.dest).photos}
@@ -23,7 +23,9 @@ function stayCard(s){return '<article class="flyer stay" data-stay="'+s.id+'">'+
 function foodCard(f){return '<article class="flyer rest" data-rest="'+f.id+'">'+(f.photo?photo(f.photo,"card short"):"")+'<div class="pad"><h3>'+esc(f.name)+' <span class="mock">MOCK</span></h3><p class="meta">'+esc(f.place)+' · '+f.type+'</p><p><b>Hours:</b> '+f.hours+'</p><ul class="menu">'+f.menu.map(function(m){return '<li><span>'+esc(m[0])+'</span><b>'+usd(m[1])+'</b></li>'}).join("")+'</ul><div class="rbook" id="rb'+f.id+'"><button class="btn alt" data-rbook="'+f.id+'" style="margin-top:10px">Book a table</button></div></div></article>'}
 function actCard(a){return '<article class="flyer act" data-act="'+a.id+'">'+photo(a.photo,"card short")+'<div class="pad"><h3>'+esc(a.name)+(a.desc.indexOf("Mock")===0?' <span class="mock">MOCK</span>':"")+'</h3><p class="meta">'+a.type+' · '+esc(dest(a.dest).name)+' · '+a.dur+'</p><p>'+esc(a.desc)+'</p><div class="row between"><div class="price">'+usd(a.price)+'<small> / person</small></div><button class="btn alt" data-abook="'+a.id+'">Reserve</button></div><p class="note" id="ab'+a.id+'" role="status"></p></div></article>'}
 function destCard(d,cls){return '<a class="dcard '+(cls||"")+'" href="#/d/'+d.id+'" data-dest="'+d.id+'">'+photo(d.photos[0],"dimg")+'<span class="dtxt"><b>'+esc(d.name)+'</b><small>'+esc(d.tag)+'</small></span></a>'}
-function reelCard(d,clone){return '<a class="reel-card" href="#/d/'+d.id+'" data-dest="'+d.id+'"'+(clone?' data-clone="1" aria-hidden="true" tabindex="-1"':"")+'>'+photo(d.photos[0],"rimg")+'<span class="rtxt"><b>'+esc(d.name)+'</b><small>'+esc(d.region)+'</small></span></a>'}
+function heroShow(key){var h=D.HERO[key];
+ return '<section class="hshow" data-show="'+key+'" data-cur="0" aria-label="'+esc(h.label)+' slideshow"><div class="hframes">'+h.frames.map(function(f,i){
+  return '<a class="hf'+(i?"":" on")+'" href="'+f[3]+'" data-i="'+i+'"'+(i?' tabindex="-1" aria-hidden="true"':"")+'>'+photo(f[0],"hph",i===0,i>0)+'<span class="htxt"><i>'+esc(h.label)+'</i><b>'+esc(f[1])+'</b><small>'+esc(f[2])+'</small></span></a>'}).join("")+'</div><div class="hdots" aria-hidden="true">'+h.frames.map(function(f,i){return '<span'+(i?"":' class="on"')+'></span>'}).join("")+'</div></section>'}
 
 function exFor(id){return D.EXAMPLES.filter(function(r){return r.dest===id||r.also.indexOf(id)>=0})}
 function exCard(r){
@@ -35,12 +37,10 @@ function exSection(id){var l=exFor(id);if(!l.length)return "";
 /* views */
 var V={};
 V.explore=function(){
- var reel=DEST.filter(function(d){return d.reel});
- var strip=function(c){return reel.map(function(d){return reelCard(d,c)}).join("")};
  var used=[];STAYS.forEach(function(s){if(used.indexOf(s.dest)<0)used.push(s.dest)});
  var list=STAYS.filter(function(s){return state.filter==="All"||s.dest===state.filter});
  var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
- return '<section class="reelwrap" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="reelbtn" type="button" aria-pressed="false">Pause reel</button></div><div class="reel" id="reel" tabindex="0" aria-label="Highlights reel: swipe or scroll sideways"><div class="track" id="track">'+strip(false)+strip(true)+strip(true)+'</div></div><p class="note" id="reelnote" style="color:var(--mist)">'+reel.length+' highlights. Swipe, or tap one to open its destination page.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
+ return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div><p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
  '<section id="exintro" class="panel"><h2>Example stays (placeholders)</h2><p>Generic examples of the kinds of hotels and lodges visitors find in Harare, Victoria Falls and the Lowveld. They are placeholders, not real businesses, and cannot be booked here.</p><a class="btn alt full" href="#/examples">See '+D.EXAMPLES.length+' example stays</a></section>'+
  '<section id="stays"><h2 class="h-sub">Stays you can trust</h2><p class="lede">Only hosts registered with the Zimbabwe Tourism Authority (ZTA) appear here. Demo numbers only.</p><div class="chips" role="group" aria-label="Filter stays by destination">'+chips+'</div><p class="note" id="count" style="color:var(--mist)">Showing '+list.length+' of '+STAYS.length+' stays'+(state.filter==="All"?"":" in "+dest(state.filter).name)+'</p>'+list.map(stayCard).join("")+'</section>'+
@@ -102,41 +102,42 @@ V.growth=function(){
 V.credits=function(){var ids=Object.keys(CR);
  return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Photo credits</h1><div class="panel" id="credits"><p class="note" style="margin-top:0">All '+ids.length+' photos come from <b>Wikimedia Commons</b> under free licences (CC BY, CC BY-SA, CC0 or public domain). Files are stored on this site, never hotlinked. Photos were cropped, resized and compressed; adapted photos keep their original licences. Some pictures show nearby places, or only the setting, as captioned.</p><ol class="creds">'+ids.map(function(i){var c=CR[i];return '<li data-credit="'+i+'"><b>'+esc(c[0])+'</b><br>Author: '+esc(c[1])+' · Licence: <a href="'+esc(c[3])+'" rel="noopener" target="_blank">'+esc(c[2])+'</a> · <a href="'+esc(c[4])+'" rel="noopener" target="_blank">Source</a></li>'}).join("")+'</ol></div>'};
 
-/* reel */
-var raf=0;
-function stopReel(){if(raf)cancelAnimationFrame(raf);raf=0}
-function startReel(){
- var el=$("#reel");if(!el)return;
+/* hero slideshows: one shared timer, crossfade by opacity, first frame eager, others load just before they show */
+var heroT=0,heroOn=null;
+function stopHero(){clearInterval(heroT);heroT=0;heroOn=null}
+document.addEventListener("visibilitychange",function(){if(!heroOn)return;if(document.hidden){clearInterval(heroT);heroT=0}else if(!heroT&&!heroOn.paused())heroT=setInterval(heroOn.tick,5000)});
+function startHero(){
+ var root=$("#hero");if(!root)return;
+ var shows=[].slice.call(root.querySelectorAll(".hshow")),btn=$("#heropause");
  var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
- var userPaused=rm||document.body.classList.contains("lite"),hold=false,pos=0,last=0,t0=0,rel=0,btn=$("#reelbtn");
- function setBtn(){btn.textContent=userPaused?"Play reel":"Pause reel";btn.setAttribute("aria-pressed",String(userPaused))}
+ var userPaused=rm||document.body.classList.contains("lite"),hold=false;
+ function setBtn(){btn.textContent=userPaused?"Play":"Pause";btn.setAttribute("aria-label",userPaused?"Play slideshows":"Pause slideshows");btn.setAttribute("aria-pressed",String(userPaused))}
+ function load(show,i){var f=show.querySelectorAll(".hf")[i],im=f&&f.querySelector("img[data-src]");if(im){im.src=im.getAttribute("data-src");im.removeAttribute("data-src")}}
+ function show(s,n){var fr=s.querySelectorAll(".hf"),dots=s.querySelectorAll(".hdots span"),c=+s.dataset.cur;
+  fr[c].classList.remove("on");fr[c].setAttribute("tabindex","-1");fr[c].setAttribute("aria-hidden","true");dots[c].classList.remove("on");
+  load(s,n);fr[n].classList.add("on");fr[n].removeAttribute("tabindex");fr[n].removeAttribute("aria-hidden");dots[n].classList.add("on");s.dataset.cur=n;
+  load(s,(n+1)%fr.length)}
+ function tick(){if(userPaused||hold||document.hidden)return;
+  shows.forEach(function(s){var fr=s.querySelectorAll(".hf"),n=(+s.dataset.cur+1)%fr.length,im=fr[n].querySelector("img");
+   if(im&&im.getAttribute("data-src")){load(s,n);return}   /* not fetched yet: start the fetch, show it next tick */
+   if(im&&!im.complete)return;show(s,n)})}
+ function sync(){if(userPaused||document.hidden){clearInterval(heroT);heroT=0}else if(!heroT)heroT=setInterval(tick,5000)}
  setBtn();
- btn.addEventListener("click",function(){userPaused=!userPaused;setBtn()});
- function hd(){clearTimeout(rel);hold=true}
- function rl(d){clearTimeout(rel);rel=setTimeout(function(){hold=false},d)}
- el.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")hd()});
- el.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")rl(0)});
- el.addEventListener("touchstart",hd,{passive:true});
- el.addEventListener("touchend",function(){rl(2500)},{passive:true});
- el.addEventListener("focusin",hd);el.addEventListener("focusout",function(){rl(0)});
- function S(){return el.scrollWidth/3}
- el.scrollLeft=S();pos=el.scrollLeft;last=pos;
- function tick(ts){
-  var dt=t0?Math.min(64,ts-t0):16;t0=ts;var s=S();
-  if(Math.abs(el.scrollLeft-last)>1.5)pos=el.scrollLeft;
-  if(!userPaused&&!hold&&!document.hidden)pos+=dt*0.035;
-  if(pos>=s*2.5){pos-=s}else if(pos<s*0.5){pos+=s}
-  if(Math.abs(pos-el.scrollLeft)>0.01)el.scrollLeft=pos;
-  last=el.scrollLeft;raf=requestAnimationFrame(tick)}
- raf=requestAnimationFrame(tick);
-}
+ btn.addEventListener("click",function(){userPaused=!userPaused;setBtn();sync()});
+ var hs=root.querySelector(".heros")||root;   /* hover or keyboard focus on the photos holds; the Pause button itself does not */
+ hs.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")hold=true},true);
+ hs.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")hold=false},true);
+ hs.addEventListener("focusin",function(){hold=true});hs.addEventListener("focusout",function(){hold=false});
+ heroOn={tick:tick,paused:function(){return userPaused}};
+ if(!userPaused){var pre=function(){shows.forEach(function(s){load(s,1)})};if(document.readyState==="complete")setTimeout(pre,400);else window.addEventListener("load",function(){setTimeout(pre,400)},{once:true})}
+ sync()}
 
 /* router */
 var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore"};
 var redirTimer=null;
 var ALIAS={real:"examples",stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
- clearTimeout(redirTimer);stopReel();
+ clearTimeout(redirTimer);stopHero();
  var h=(location.hash||"#/explore").replace(/^#\/?/,"").split("/"),name=h[0]||"explore",arg=h[1];
  if(ALIAS[name])name=ALIAS[name];
  if(name==="host"&&arg)name=arg==="licence"?"licence":arg==="growth"?"growth":"dash";
@@ -146,13 +147,13 @@ function route(){
  var t=TAB[name];
  Array.prototype.forEach.call(document.querySelectorAll("#tabs a"),function(a){if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  window.scrollTo(0,0);
- if(name==="explore")startReel();
+ if(name==="explore")startHero();
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
 window.addEventListener("hashchange",route);
 app.addEventListener("click",function(e){
  var t=e.target.closest("[data-filter],[data-go],[data-method],[data-rbook],[data-abook],[data-rconfirm]");if(!t)return;
- if(t.dataset.filter){state.filter=t.dataset.filter;stopReel();var y=window.scrollY;app.innerHTML=V.explore();startReel();window.scrollTo(0,y)}
+ if(t.dataset.filter){state.filter=t.dataset.filter;stopHero();var y=window.scrollY;app.innerHTML=V.explore();startHero();window.scrollTo(0,y)}
  else if(t.dataset.go){location.hash=t.dataset.go}
  else if(t.dataset.method){state.book.method=t.dataset.method;Array.prototype.forEach.call(app.querySelectorAll("[data-method]"),function(b){b.setAttribute("aria-pressed",String(b===t))})}
  else if(t.dataset.rbook){var id=t.dataset.rbook;$("#rb"+id).innerHTML='<label for="rt'+id+'">Time</label><select id="rt'+id+'"><option>12:30</option><option>13:30</option><option>19:00</option><option>20:00</option></select><label for="rp'+id+'">Party size</label><select id="rp'+id+'"><option>2</option><option>4</option><option>6</option></select><button class="btn" data-rconfirm="'+id+'" style="margin-top:10px">Confirm booking</button>'}
@@ -174,7 +175,7 @@ app.addEventListener("change",function(e){
  var c=e.target.dataset&&e.target.dataset.check;if(c===undefined)return;state.checks[c]=e.target.checked;
  var n=CHECKS.filter(function(x,i){return state.checks[i]}).length;$("#prog").innerHTML="<b>"+n+" of "+CHECKS.length+" done</b>";
 });
-$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#reel"))route()});
+$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#hero"))route()});
 /* theme: dark (default), light, sand. Set early by an inline script in index.html; saved in localStorage; ?theme=light|sand links work */
 var THEMES={dark:"#0E0907",light:"#FBF7F0",sand:"#E6DCCB"};
 function setTheme(t,save){if(!THEMES[t])t="sand";var h=document.documentElement;h.setAttribute("data-theme",t);
