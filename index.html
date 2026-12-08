@@ -2,9 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0E0907">
+<meta name="theme-color" id="tcolor" content="#0E0907">
 <title>Dzoka · Zimbabwe visitor app (demo)</title>
 <meta name="description" content="Clickable demo of Dzoka (working title): destinations, ZTA-registered stays, things to do, food and Pesepay payments in Zimbabwe. Mock data only.">
+<script>(function(){var t=null;try{var q=/[?&]theme=(dark|light|sand)(&|#|$)/.exec(location.search);if(q){t=q[1];localStorage.setItem("dzoka-theme",t)}else t=localStorage.getItem("dzoka-theme")}catch(e){}if(t!=="light"&&t!=="sand")t="dark";document.documentElement.setAttribute("data-theme",t)})()</script>
 <link rel="icon" type="image/svg+xml" href="brand/dzoka-icon.svg">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <link rel="preload" href="fonts/manrope-latin-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,8 +14,9 @@
 <body>
 <div class="demo-bar" role="note">DEMO · mock data only · no real bookings, payments or ZTA numbers</div>
 <header class="top">
-  <a class="logo" href="#/explore" aria-label="Dzoka home"><img class="mark" src="brand/dzoka-icon.svg" width="36" height="36" alt=""><span class="lg"><span>DZOKA</span><small>come back to Zimbabwe</small></span></a>
+  <a class="logo" href="#/explore" aria-label="Dzoka home"><img class="mark mk-dk" src="brand/dzoka-icon.svg" width="36" height="36" alt=""><img class="mark mk-lt" src="brand/dzoka-icon-light.svg" width="36" height="36" alt=""><span class="lg"><span>DZOKA</span><small>come back to Zimbabwe</small></span></a>
   <button id="lite" class="lite" aria-pressed="false" type="button">Lite: off</button>
+  <div class="themes" id="themes" role="group" aria-label="Colour theme"><span>Theme</span><button type="button" data-theme-set="dark" aria-pressed="true">Dark</button><button type="button" data-theme-set="light" aria-pressed="false">Light</button><button type="button" data-theme-set="sand" aria-pressed="false">Sand</button></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections">
   <a href="#/explore" data-tab="explore">Explore</a>

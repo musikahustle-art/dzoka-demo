@@ -97,6 +97,18 @@ ACTS:[
 {id:11,name:"Batoka Gorge White-Water Rafting",dest:"batoka",type:"Activity",dur:"Full day",price:120,photo:"batoka-raft",desc:"Mock listing. Raft the rapids below the falls with a licensed guide, with a hike down and up the gorge. Example price; not from any real operator."},
 {id:12,name:"Gonarezhou Chilojo Cliffs Game Drive",dest:"gonarezhou",type:"Activity",dur:"Full day",price:85,photo:"gz-chilojo",desc:"Mock listing. A guided drive to the cliffs and river views. Example price; park fees are separate."}
 ],
+EXPERIENCES:[
+ {"id": "cuisine", "label": "Cuisine", "name": "Sadza, relish and braai", "line": "Taste the staple at the centre of Zimbabwean meals: sadza with greens, a meat stew or dried kapenta.", "dest": "harare", "photo": "exp-sadza"},
+ {"id": "safari", "label": "Safari", "name": "Game drives in Hwange", "line": "Look for elephant, giraffe and lion on a drive through Zimbabwe's largest national park.", "dest": "hwange", "photo": "hwange-ele"},
+ {"id": "bungee", "label": "Adventure", "name": "Bungee off the bridge", "line": "Jump from the Victoria Falls Bridge, high above the Zambezi in the Batoka Gorge.", "dest": "vicfalls", "photo": "exp-bungee"},
+ {"id": "rafting", "label": "Adventure", "name": "Whitewater rafting", "line": "Ride the big rapids of the Zambezi through the Batoka Gorge below the Falls.", "dest": "batoka", "photo": "batoka-raft"},
+ {"id": "fishing", "label": "Outdoors", "name": "Fishing on Lake Kariba", "line": "Cast a line on a huge lake that anglers know for tigerfish.", "dest": "kariba", "photo": "exp-fishing"},
+ {"id": "dance", "label": "Culture", "name": "Traditional dance", "line": "Watch drums and dance, such as the Mbende (Jerusarema) tradition of the Murehwa area.", "dest": "greatzim", "photo": "exp-dance"},
+ {"id": "canoe", "label": "Outdoors", "name": "Zambezi canoeing", "line": "Drift quietly along the Zambezi's channels and islands, with wildlife on the banks.", "dest": "manapools", "photo": "exp-canoe"},
+ {"id": "cruise", "label": "Relax", "name": "Sunset cruise", "line": "Watch the sun go down over the river above the Falls, with hippos and birds along the bank.", "dest": "vicfalls", "photo": "exp-cruise"},
+ {"id": "heli", "label": "Adventure", "name": "Helicopter flight over the Falls", "line": "See the whole curtain of water, the gorge and the bridge from the air.", "dest": "vicfalls", "photo": "exp-heli"},
+ {"id": "hiking", "label": "Outdoors", "name": "Hiking in Nyanga or Chimanimani", "line": "Walk highland trails past waterfalls, granite peaks and cool mountain views.", "dest": "nyanga", "dest2": "chimanimani", "photo": "nyanga-mutarazi"},
+ {"id": "greatzim", "label": "Heritage", "name": "Great Zimbabwe tour", "line": "Walk the stone walls of the medieval city that gave the country its name.", "dest": "greatzim", "photo": "greatzim-walls"}],
 EXAMPLES:[
 {id:"ex-h1",name:"Example: grand city hotel, Harare",type:"Landmark city hotel",dest:"harare",also:[],loc:"Central Harare, by a city square",desc:"A made-up placeholder, not a real business. It stands in for the large, long-established city-centre hotels visitors find in the capital.",photo:"set-harare-square"},
 {id:"ex-h2",name:"Example: conference hotel, Harare",type:"Large conference hotel",dest:"harare",also:[],loc:"Central Harare",desc:"A made-up placeholder, not a real business. It stands in for the big conference hotels in the city centre.",photo:"set-harare-avenue"},

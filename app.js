@@ -40,7 +40,7 @@ V.explore=function(){
  var used=[];STAYS.forEach(function(s){if(used.indexOf(s.dest)<0)used.push(s.dest)});
  var list=STAYS.filter(function(s){return state.filter==="All"||s.dest===state.filter});
  var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
- return '<section class="reelwrap" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="reelbtn" type="button" aria-pressed="false">Pause reel</button></div><div class="reel" id="reel" tabindex="0" aria-label="Highlights reel: swipe or scroll sideways"><div class="track" id="track">'+strip(false)+strip(true)+strip(true)+'</div></div><p class="note" id="reelnote" style="color:var(--mist)">'+reel.length+' highlights. Swipe, or tap one to open its destination page.</p></section>'+
+ return '<section class="reelwrap" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="reelbtn" type="button" aria-pressed="false">Pause reel</button></div><div class="reel" id="reel" tabindex="0" aria-label="Highlights reel: swipe or scroll sideways"><div class="track" id="track">'+strip(false)+strip(true)+strip(true)+'</div></div><p class="note" id="reelnote" style="color:var(--mist)">'+reel.length+' highlights. Swipe, or tap one to open its destination page.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
  '<section id="exintro" class="panel"><h2>Example stays (placeholders)</h2><p>Generic examples of the kinds of hotels and lodges visitors find in Harare, Victoria Falls and the Lowveld. They are placeholders, not real businesses, and cannot be booked here.</p><a class="btn alt full" href="#/examples">See '+D.EXAMPLES.length+' example stays</a></section>'+
  '<section id="stays"><h2 class="h-sub">Stays you can trust</h2><p class="lede">Only hosts registered with the Zimbabwe Tourism Authority (ZTA) appear here. Demo numbers only.</p><div class="chips" role="group" aria-label="Filter stays by destination">'+chips+'</div><p class="note" id="count" style="color:var(--mist)">Showing '+list.length+' of '+STAYS.length+' stays'+(state.filter==="All"?"":" in "+dest(state.filter).name)+'</p>'+list.map(stayCard).join("")+'</section>'+
@@ -60,6 +60,10 @@ V.d=function(id){var d=dest(id);if(!d)return V.dests();
  exSection(d.id)+
  '<h2 class="h-sub" id="nearby-do">Things to do</h2>'+(ac.length?ac.map(actCard).join(""):'<p class="note" style="color:var(--mist)">No mock activities here yet.</p>')+
  '<h2 class="h-sub" id="eat">Eat nearby</h2>'+(fd.length?fd.map(foodCard).join(""):'<p class="note" style="color:var(--mist)">No mock restaurants here yet. Ask your host about meals.</p>')+'</article>'};
+function expCard(x){var d=dest(x.dest),d2=x.dest2?dest(x.dest2):null;
+ return '<article class="flyer exper" data-exp="'+x.id+'">'+photo(x.photo,"card")+'<div class="pad"><p class="extype">'+esc(x.label)+'</p><h3>'+esc(x.name)+'</h3><p>'+esc(x.line)+'</p><div class="row"><a class="btn alt" href="#/d/'+d.id+'">See '+esc(d.name)+'</a>'+(d2?'<a class="btn ghost" href="#/d/'+d2.id+'">See '+esc(d2.name)+'</a>':"")+'</div></div></article>'}
+V.experiences=function(){
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Things to experience</h1><p class="lede">Eleven ways to spend a day in Zimbabwe. Each links to the destination page where it happens.</p><div class="panel dark" id="expnote"><p class="note" style="margin:0">Demo content. No prices, operators or bookings are shown here: real tour companies appear only with their permission.</p></div>'+D.EXPERIENCES.map(expCard).join("")+'<p class="note"><a href="#/credits">Photo credits</a></p>'};
 V.stay=function(id){var s=STAYS.filter(function(x){return x.id==id})[0];if(!s)return V.explore();var d=dest(s.dest);
  var ac=ACTS.filter(function(a){return a.dest===s.dest}),fd=FOOD.filter(function(f){return f.dest===s.dest});
  return '<button class="back" data-go="#/d/'+d.id+'">&larr; '+esc(d.name)+'</button><article class="flyer" id="detail">'+gallery(stayPhotos(s))+'<div class="pad"><h1 style="font-size:30px">'+esc(s.name)+' <span class="mock">MOCK</span></h1><p class="meta">'+esc(s.place)+' · host '+esc(s.host)+' · <a href="#/d/'+d.id+'">about '+esc(d.name)+'</a></p>'+badge(s)+'<p>'+esc(s.blurb)+'</p><p class="meta">'+s.am.map(esc).join(" · ")+'</p><div class="price">'+usd(s.price)+'<small> / night · about '+zig(s.price)+' (example rate ZiG '+ZIG+' per US$, assumption)</small></div><p class="never">Dzoka never holds your money. You pay the host through Pesepay.</p><a class="btn full" id="bookbtn" href="#/book/'+s.id+'">Book this stay</a></div></article>'+
@@ -128,7 +132,7 @@ function startReel(){
 }
 
 /* router */
-var TAB={explore:"explore",examples:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore"};
+var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore"};
 var redirTimer=null;
 var ALIAS={real:"examples",stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
@@ -170,6 +174,14 @@ app.addEventListener("change",function(e){
  var c=e.target.dataset&&e.target.dataset.check;if(c===undefined)return;state.checks[c]=e.target.checked;
  var n=CHECKS.filter(function(x,i){return state.checks[i]}).length;$("#prog").innerHTML="<b>"+n+" of "+CHECKS.length+" done</b>";
 });
-$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#reel"))route()});
+$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#reel"))route()});
+/* theme: dark (default), light, sand. Set early by an inline script in index.html; saved in localStorage; ?theme=light|sand links work */
+var THEMES={dark:"#0E0907",light:"#FBF7F0",sand:"#E6DCCB"};
+function setTheme(t,save){if(!THEMES[t])t="dark";var h=document.documentElement;h.setAttribute("data-theme",t);
+ Array.prototype.forEach.call(document.querySelectorAll("[data-theme-set]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.themeSet===t))});
+ var m=$("#tcolor");if(m)m.setAttribute("content",THEMES[t]);
+ if(save){try{localStorage.setItem("dzoka-theme",t)}catch(e){}}}
+$("#themes").addEventListener("click",function(e){var b=e.target.closest("[data-theme-set]");if(b)setTheme(b.dataset.themeSet,true)});
+setTheme(document.documentElement.getAttribute("data-theme"),false);
 if(!location.hash)location.hash="#/explore";else route();
 })();
