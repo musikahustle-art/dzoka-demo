@@ -253,6 +253,7 @@ function route(){
  window.scrollTo(0,0);
  if(name!=="d")state.from=null;
  if(name==="plan"&&window.DZPlan)window.DZPlan.bind();
+ if(name!=="plan"&&window.DZPlan&&window.DZPlan.voiceSync)window.DZPlan.voiceSync();
  audBind();
  if(name==="explore")startHero();
  wxFill();

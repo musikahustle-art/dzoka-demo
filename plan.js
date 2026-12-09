@@ -17,6 +17,14 @@ var ROAD={"harare|vicfalls":880,"bulawayo|harare":440,"bulawayo|vicfalls":440,"h
 var ROAD_LO=0.05,ROAD_HI=0.14,ROAD_F=1.3,KMH=65,STAY_UP=1.2,ACT_UP=1.25;
 /* experiences with no priced activity listing get an example price here */
 var EXTRA={cuisine:12,bungee:160,heli:180,dance:25,fishing:60,canoe:110};
+var voiceOn=false,voiceLoading=false;
+function voiceSync(){var host=document.getElementById("voicehost");
+ if(!host){if(window.DZVoice)window.DZVoice.unmount();return}
+ if(!voiceOn){if(window.DZVoice)window.DZVoice.unmount();return}
+ if(window.DZVoice){window.DZVoice.mount(host);return}
+ if(voiceLoading)return;voiceLoading=true;var sc=document.createElement("script");sc.src="voice.js";
+ sc.onload=function(){voiceLoading=false;var h=document.getElementById("voicehost");if(voiceOn&&h&&window.DZVoice)window.DZVoice.mount(h)};
+ sc.onerror=function(){voiceLoading=false;host.textContent="The voice demo could not load."};document.head.appendChild(sc)}
 var KEY="dzoka-plan",P={start:"harare",sel:[],manual:false,stops:{},q:"",peek:""};
 function dest(id){for(var i=0;i<DEST.length;i++)if(DEST[i].id===id)return DEST[i]}
 function short(id){return dest(id).name.replace(/:.*$/,"")}
@@ -111,8 +119,10 @@ function paint(parts){if(!root)return;var ae=document.activeElement,k=ae&&ae.get
 function $q(s){return root.querySelector(s)}
 function say(t){var e=$q("#plstatus");if(e)e.textContent=t}
 function view(){load();
- return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Trip Planner</h1><p class="lede">Pin places on the map, get a sensible order, then pick a stay and activities for each stop. Example data only.</p><section id="planner" class="panel"><label for="plq">Search destinations</label><input id="plq" type="search" placeholder="Try Kariba, Nyanga or Hwange" autocomplete="off" value="'+esc(P.q)+'"><div id="planmap" class="planmap">'+mapHTML()+'</div><div id="plpeek">'+peekHTML()+'</div><p class="sr" id="plstatus" role="status"></p><div id="pllistw">'+listHTML()+'</div></section><section class="panel" id="planitw"><h2>Your itinerary</h2><div id="planit">'+itinHTML()+'</div></section><div id="plot">'+totHTML()+'</div><p class="note">Distances, travel times and costs are approximate example figures, not quotes or timetables. Photos link to each place\'s page and its credit. <a href="#/credits">Photo credits</a></p>'}
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Trip Planner</h1><p class="lede">Pin places on the map, get a sensible order, then pick a stay and activities for each stop. Example data only.</p><div class="vtoggle"><label class="check"><input type="checkbox" id="voicetoggle"><span>Voice <span class="demodemo">DEMO</span></span></label><div id="voicehost"></div></div><section id="planner" class="panel"><label for="plq">Search destinations</label><input id="plq" type="search" placeholder="Try Kariba, Nyanga or Hwange" autocomplete="off" value="'+esc(P.q)+'"><div id="planmap" class="planmap">'+mapHTML()+'</div><div id="plpeek">'+peekHTML()+'</div><p class="sr" id="plstatus" role="status"></p><div id="pllistw">'+listHTML()+'</div></section><section class="panel" id="planitw"><h2>Your itinerary</h2><div id="planit">'+itinHTML()+'</div></section><div id="plot">'+totHTML()+'</div><p class="note">Distances, travel times and costs are approximate example figures, not quotes or timetables. Photos link to each place\'s page and its credit. <a href="#/credits">Photo credits</a></p>'}
 function bind(){if(!document.getElementById("planner"))return;root=document.getElementById("app");
+ var vt=document.getElementById("voicetoggle");if(vt){vt.checked=voiceOn;vt.onchange=function(){voiceOn=vt.checked;voiceSync()}}
+ voiceSync();
  root.onclick=function(e){var t=e.target.closest("[data-pin],[data-add],[data-up],[data-down],[data-rm],[data-start],#plopt,#plclear");if(!t)return;act(t)};
  root.onkeydown=function(e){var t=e.target.closest&&e.target.closest("[data-pin]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();act(t)}};
  root.oninput=function(e){if(e.target.id==="plq"){P.q=e.target.value;paint({map:1,list:1})}};
@@ -128,5 +138,11 @@ function act(t){var d=t.dataset,id;
  else if(d.start){P.start=d.start;P.manual=false;reflow();save();paint({map:1,it:1})}
  else if(t.id==="plopt"){P.manual=false;reflow();save();say("Ordered by nearest next stop");paint({map:1,it:1})}
  else if(t.id==="plclear"){P.sel=[];P.stops={};P.manual=false;P.peek="";save();say("Plan cleared");paint({map:1,list:1,it:1})}}
-window.DZPlan={view:view,bind:bind,state:function(){return P}};
+/* small API for the voice (demo) panel in voice.js */
+function apiAdd(id){if(P.sel.indexOf(id)>=0)return false;P.sel.push(id);stop(id);reflow();save();paint({map:1,list:1,it:1});return true}
+function apiRemove(id){var i=P.sel.indexOf(id);if(i<0)return false;P.sel.splice(i,1);reflow();save();paint({map:1,list:1,it:1});return true}
+function apiDays(id,n){var added=apiAdd(id);stop(id).days=Math.max(1,Math.min(14,n));save();paint({it:1});return added}
+function apiClear(){P.sel=[];P.stops={};P.manual=false;P.peek="";save();paint({map:1,list:1,it:1})}
+window.DZPlan={view:view,bind:bind,voiceSync:voiceSync,state:function(){return P},add:apiAdd,remove:apiRemove,setDays:apiDays,clear:apiClear,totals:totals,
+ places:function(){return DEST.filter(function(d){return LL[d.id]}).map(function(d){return {id:d.id,name:d.name,short:short(d.id)}})}};
 })();
