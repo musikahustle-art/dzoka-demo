@@ -40,7 +40,7 @@ V.explore=function(){
  var used=[];STAYS.forEach(function(s){if(used.indexOf(s.dest)<0)used.push(s.dest)});
  var list=STAYS.filter(function(s){return state.filter==="All"||s.dest===state.filter});
  var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
- return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div><p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
+ return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div>'+audPlayer("intro")+'<p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
  '<section id="planintro" class="panel dark"><h2>Trip Planner</h2><p>Pin places on a map of Zimbabwe, get a sensible order, and see an example cost range with a stay and activities for each stop.</p><a class="btn full" href="#/plan" id="planlink">Plan a trip</a></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
  '<section id="exintro" class="panel"><h2>Example stays (placeholders)</h2><p>Generic examples of the kinds of hotels and lodges visitors find in Harare, Victoria Falls and the Lowveld. They are placeholders, not real businesses, and cannot be booked here.</p><a class="btn alt full" href="#/examples">See '+D.EXAMPLES.length+' example stays</a></section>'+
@@ -55,7 +55,7 @@ V.dests=function(){var a=DEST.filter(function(d){return d.reel}),b=DEST.filter(f
 V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
- return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+
+ return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
  sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
  '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
  exSection(d.id)+
@@ -138,12 +138,41 @@ var planLoading=false;
 V.plan=function(){if(window.DZPlan)return window.DZPlan.view();
  if(!planLoading){planLoading=true;var sc=document.createElement("script");sc.src="plan.js";sc.onload=function(){planLoading=false;if(/^#\/plan/.test(location.hash))route()};sc.onerror=function(){planLoading=false;var a=$("#plannote");if(a)a.textContent="The planner could not load. Check your connection and try again."};document.head.appendChild(sc)}
  return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Trip Planner</h1><p class="note" id="plannote" role="status">Loading the planner&hellip;</p>'};
+/* audio guides: recorded narration (edge-tts, en-ZA-LeahNeural). The file is only requested when Play is tapped (no src until then). */
+var AUD_EL=null;
+function audStop(){if(AUD_EL){try{AUD_EL.pause()}catch(e){}AUD_EL=null}}
+function audFmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function audPlayer(key){var a=D.AUDIO&&D.AUDIO[key];if(!a)return "";
+ var label=key==="intro"?"Welcome to Zimbabwe":"Listen";
+ var btn=key==="intro"?"Welcome to Zimbabwe: "+a.secs+"-second audio intro":"Listen: "+a.secs+"-second audio guide";
+ return '<div class="aguide" data-audio="'+a.file+'" data-secs="'+a.secs+'">'+
+  '<div class="agrow"><button class="btn agbtn" type="button" data-ag="toggle" aria-pressed="false"><span class="agic" aria-hidden="true">&#9654;</span> <span class="aglbl">'+btn+'</span></button></div>'+
+  '<div class="agprog" hidden><div class="agbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Audio progress"><i></i></div><span class="agtime">0:00 / '+audFmt(a.secs)+'</span></div>'+
+  '<p class="agtag"><span class="demodemo">AI voice</span> Narration uses an AI-generated voice, made for this demo.</p>'+
+  '<details class="agtr"><summary>Read the transcript</summary><p>'+esc(a.script)+'</p></details></div>'}
+function audBind(){
+ Array.prototype.forEach.call(document.querySelectorAll(".aguide"),function(box){
+  var btn=box.querySelector(".agbtn"),lbl=box.querySelector(".aglbl"),ic=box.querySelector(".agic"),prog=box.querySelector(".agprog"),bar=box.querySelector(".agbar"),fill=bar.querySelector("i"),tm=box.querySelector(".agtime");
+  var secs=+box.dataset.secs,idle=lbl.textContent,au=null;
+  function ui(playing){btn.setAttribute("aria-pressed",String(playing));ic.innerHTML=playing?"&#10074;&#10074;":"&#9654;";lbl.textContent=playing?"Pause":(au&&au.currentTime>0&&!au.ended?"Resume":idle)}
+  btn.addEventListener("click",function(){
+   if(!au){au=new Audio();au.preload="none";au.src=box.dataset.audio;AUD_EL=au;
+    au.addEventListener("timeupdate",function(){var d=au.duration&&isFinite(au.duration)?au.duration:secs,p=Math.min(100,au.currentTime/d*100);fill.style.width=p+"%";bar.setAttribute("aria-valuenow",String(Math.round(p)));tm.textContent=audFmt(au.currentTime)+" / "+audFmt(d)});
+    au.addEventListener("loadedmetadata",function(){if(isFinite(au.duration))tm.textContent=audFmt(au.currentTime)+" / "+audFmt(au.duration)});
+    au.addEventListener("ended",function(){ui(false);lbl.textContent=idle;fill.style.width="0%"});
+    au.addEventListener("pause",function(){if(!au.ended)ui(false)});
+    au.addEventListener("play",function(){ui(true)});
+    au.addEventListener("error",function(){lbl.textContent="Audio could not load. Read the transcript below."})}
+   if(AUD_EL&&AUD_EL!==au){try{AUD_EL.pause()}catch(e){}}
+   AUD_EL=au;
+   if(au.paused){var p=au.play();if(p&&p.catch)p.catch(function(){})}else au.pause()});
+  prog.hidden=false})}
 /* router */
 var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore"};
 var redirTimer=null;
 var ALIAS={real:"examples",stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
- clearTimeout(redirTimer);stopHero();
+ clearTimeout(redirTimer);stopHero();audStop();
  var h=(location.hash||"#/explore").replace(/^#\/?/,"").split("/"),name=h[0]||"explore",arg=h[1];
  if(ALIAS[name])name=ALIAS[name];
  if(name==="host"&&arg)name=arg==="licence"?"licence":arg==="growth"?"growth":"dash";
@@ -155,6 +184,7 @@ function route(){
  window.scrollTo(0,0);
  if(name!=="d")state.from=null;
  if(name==="plan"&&window.DZPlan)window.DZPlan.bind();
+ audBind();
  if(name==="explore")startHero();
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
@@ -162,7 +192,7 @@ window.addEventListener("hashchange",route);
 app.addEventListener("click",function(e){var fa=e.target.closest("a[data-from]");if(fa)state.from=fa.dataset.from});
 app.addEventListener("click",function(e){
  var t=e.target.closest("[data-filter],[data-go],[data-method],[data-rbook],[data-abook],[data-rconfirm]");if(!t)return;
- if(t.dataset.filter){state.filter=t.dataset.filter;stopHero();var y=window.scrollY;app.innerHTML=V.explore();startHero();window.scrollTo(0,y)}
+ if(t.dataset.filter){state.filter=t.dataset.filter;stopHero();var y=window.scrollY;app.innerHTML=V.explore();startHero();audBind();window.scrollTo(0,y)}
  else if(t.dataset.go){location.hash=t.dataset.go}
  else if(t.dataset.method){state.book.method=t.dataset.method;Array.prototype.forEach.call(app.querySelectorAll("[data-method]"),function(b){b.setAttribute("aria-pressed",String(b===t))})}
  else if(t.dataset.rbook){var id=t.dataset.rbook;$("#rb"+id).innerHTML='<label for="rt'+id+'">Time</label><select id="rt'+id+'"><option>12:30</option><option>13:30</option><option>19:00</option><option>20:00</option></select><label for="rp'+id+'">Party size</label><select id="rp'+id+'"><option>2</option><option>4</option><option>6</option></select><button class="btn" data-rconfirm="'+id+'" style="margin-top:10px">Confirm booking</button>'}
