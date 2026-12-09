@@ -311,3 +311,10 @@ body.lite .plth,body.lite #zwmap image{display:none}
 .ventry span{font-weight:700;color:var(--accent-text)}
 .vhelp,.vnosr{font-size:12px}
 
+/* simulated visitor/booking badges (demo) */
+.vb{display:flex;width:fit-content;align-items:center;gap:3px;margin:3px 0 2px;padding:1px 7px;border-radius:var(--pill);font:600 11px/1.5 var(--body);letter-spacing:0;vertical-align:middle;white-space:nowrap;background:var(--surface2);color:var(--text);border:1px solid var(--line2)}
+.vb .vbdot{color:#3FA34D;font-size:9px}
+.dtxt .vb{display:inline-flex;max-width:100%;white-space:normal;flex-wrap:wrap;font-size:10px;padding:1px 6px;background:rgba(14,9,7,.72);color:#FBF1DF;border-color:rgba(251,241,223,.35)}
+.dtxt .vb .vbdot{color:#7ED68A}
+.vb .demodemo{margin:0 0 0 2px;font-size:9px;padding:1px 4px}
+.vbnote{font-size:12px}

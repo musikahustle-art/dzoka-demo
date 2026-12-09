@@ -22,7 +22,7 @@ function stayPhotos(s){return s.photos||dest(s.dest).photos}
 function stayCard(s){return '<article class="flyer stay" data-stay="'+s.id+'">'+photo(stayPhotos(s)[0],"card")+'<div class="pad"><h3>'+esc(s.name)+' <span class="mock">MOCK</span></h3><p class="meta">'+esc(s.place)+' · host '+esc(s.host)+'</p>'+badge(s)+'<div class="row between"><div class="price">'+usd(s.price)+'<small> / night · '+zig(s.price)+'</small></div><a class="btn" href="#/stay/'+s.id+'">View</a></div></div></article>'}
 function foodCard(f){return '<article class="flyer rest" data-rest="'+f.id+'">'+(f.photo?photo(f.photo,"card short"):"")+'<div class="pad"><h3>'+esc(f.name)+' <span class="mock">MOCK</span></h3><p class="meta">'+esc(f.place)+' · '+f.type+'</p><p><b>Hours:</b> '+f.hours+'</p><ul class="menu">'+f.menu.map(function(m){return '<li><span>'+esc(m[0])+'</span><b>'+usd(m[1])+'</b></li>'}).join("")+'</ul><div class="rbook" id="rb'+f.id+'"><button class="btn alt" data-rbook="'+f.id+'" style="margin-top:10px">Book a table</button></div></div></article>'}
 function actCard(a){return '<article class="flyer act" data-act="'+a.id+'">'+photo(a.photo,"card short")+'<div class="pad"><h3>'+esc(a.name)+(a.desc.indexOf("Mock")===0?' <span class="mock">MOCK</span>':"")+'</h3><p class="meta">'+a.type+' · '+esc(dest(a.dest).name)+' · '+a.dur+'</p><p>'+esc(a.desc)+'</p><div class="row between"><div class="price">'+usd(a.price)+'<small> / person</small></div><button class="btn alt" data-abook="'+a.id+'">Reserve</button></div><p class="note" id="ab'+a.id+'" role="status"></p></div></article>'}
-function destCard(d,cls){return '<a class="dcard '+(cls||"")+'" href="#/d/'+d.id+'" data-dest="'+d.id+'">'+photo(d.photos[0],"dimg")+'<span class="dtxt"><b>'+esc(d.name)+wxChip(d.id)+'</b><small>'+esc(d.tag)+'</small></span></a>'}
+function destCard(d,cls){return '<a class="dcard '+(cls||"")+'" href="#/d/'+d.id+'" data-dest="'+d.id+'">'+photo(d.photos[0],"dimg")+'<span class="dtxt"><b>'+esc(d.name)+wxChip(d.id)+vbBadge(d.id)+'</b><small>'+esc(d.tag)+'</small></span></a>'}
 function heroShow(key){var h=D.HERO[key];
  return '<section class="hshow" data-show="'+key+'" data-cur="0" aria-label="'+esc(h.label)+' slideshow"><div class="hframes">'+h.frames.map(function(f,i){
   return '<a class="hf'+(i?"":" on")+'" href="'+f[3]+'" data-i="'+i+'"'+(i?' tabindex="-1" aria-hidden="true"':"")+'>'+photo(f[0],"hph",i===0,i>0)+'<span class="htxt"><i>'+esc(h.label)+'</i><b>'+esc(f[1])+(/^#\/d\//.test(f[3])?wxChip(f[3].split("/")[2]):"")+'</b><small>'+esc(f[2])+'</small></span></a>'}).join("")+'</div><div class="hdots" aria-hidden="true">'+h.frames.map(function(f,i){return '<span'+(i?"":' class="on"')+'></span>'}).join("")+'</div></section>'}
@@ -55,7 +55,7 @@ V.dests=function(){var a=DEST.filter(function(d){return d.reel}),b=DEST.filter(f
 V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
- return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+wxChip(d.id)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
+ return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+wxChip(d.id)+vbBadge(d.id)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
  sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
  '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
  exSection(d.id)+
@@ -236,6 +236,37 @@ function wxFetch(){
   WX_LOCS.forEach(function(l,i){var x=a[i]&&a[i].current;if(x&&typeof x.temperature_2m==="number")d[l[0]]={t:x.temperature_2m,c:x.weather_code,d:x.is_day}});
   if(!Object.keys(d).length)return;wxData=d;wxStore(d);wxFill()}).catch(function(){clearTimeout(to)})}
 window.DZWx={chip:wxChip,fill:wxFill};
+/* Simulated visitor/booking badges (demo). Made-up numbers from a seeded generator: they drift every few seconds,
+   popular places run higher, Harare follows a time-of-day curve, and "booked today" only rises within a Harare day.
+   One shared timer; paused while the tab is hidden; frozen for reduced motion and Lite mode. */
+var VB_IDS=["vicfalls","kariba","hwange","manapools","nyanga","easthighlands","harare","banket"];
+var VB_BASE={vicfalls:[46,14],kariba:[28,8],hwange:[31,9],manapools:[22,6],nyanga:[18,5],easthighlands:[16,4],harare:[34,10],banket:[9,2]};
+var vbT=0,vbTick=0;
+function vbHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function vbRand(seed){var t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
+function vbNow(){var d=new Date(),p={};
+ try{new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Harare",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d).forEach(function(x){p[x.type]=x.value})}
+ catch(e){p={year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate(),hour:(d.getUTCHours()+2)%24,minute:d.getUTCMinutes()}}
+ var h=(+p.hour)%24,m=+p.minute;return {day:p.year+"-"+p.month+"-"+p.day,mins:h*60+m,hour:h+m/60}}
+function vbVals(id){
+ var n=vbNow(),b=VB_BASE[id],seed=vbHash(id+"|"+n.day),slot=Math.floor(n.mins/5);
+ var tod=id==="harare"?0.55+0.45*Math.max(0,Math.sin(Math.PI*(n.hour-6)/15)):1;
+ var drift=(vbRand(seed+slot*7919)-0.5)*0.3+(vbRand(seed+vbTick*104729)-0.5)*0.16;
+ var viewing=Math.max(1,Math.round(b[0]*tod*(1+drift)));
+ var dayShare=Math.min(1,Math.max(0,(n.mins-300)/960));
+ /* booked today = highest value reached so far today, so it only rises (resets with the Harare date in the seed) */
+ var booked=0;for(var k=0;k<=slot;k++)booked=Math.max(booked,Math.round(b[1]*(0.15+0.85*Math.min(1,Math.max(0,(k*5-300)/960)))*(0.85+0.3*vbRand(seed+k*31))));
+ return {v:viewing,b:booked}}
+function vbBadge(id){if(VB_IDS.indexOf(id)<0)return "";
+ return '<span class="vb" data-vb="'+id+'" title="Simulated demo activity, not real visitor or booking data"><span class="vbdot" aria-hidden="true">●</span> <span data-vbv></span> viewing · <span data-vbb></span> booked today <span class="demodemo">DEMO</span></span>'}
+function vbFill(){Array.prototype.forEach.call(document.querySelectorAll("[data-vb]"),function(el){var x=vbVals(el.getAttribute("data-vb"));
+  el.querySelector("[data-vbv]").textContent=x.v;el.querySelector("[data-vbb]").textContent=x.b})}
+function vbStill(){return (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||document.body.classList.contains("lite")}
+function vbSync(){var run=!document.hidden&&!vbStill()&&document.querySelector("[data-vb]");
+ if(run&&!vbT)vbT=setInterval(function(){vbTick++;vbFill()},4000);
+ if(!run&&vbT){clearInterval(vbT);vbT=0}}
+document.addEventListener("visibilitychange",vbSync);
+window.DZVb={badge:vbBadge,fill:vbFill,sync:vbSync,vals:vbVals};
 /* router */
 var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore"};
 var redirTimer=null;
@@ -256,7 +287,7 @@ function route(){
  if(name!=="plan"&&window.DZPlan&&window.DZPlan.voiceSync)window.DZPlan.voiceSync();
  audBind();
  if(name==="explore")startHero();
- wxFill();
+ wxFill();vbFill();vbSync();
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
 window.addEventListener("hashchange",route);
@@ -285,7 +316,7 @@ app.addEventListener("change",function(e){
  var c=e.target.dataset&&e.target.dataset.check;if(c===undefined)return;state.checks[c]=e.target.checked;
  var n=CHECKS.filter(function(x,i){return state.checks[i]}).length;$("#prog").innerHTML="<b>"+n+" of "+CHECKS.length+" done</b>";
 });
-$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#hero"))route();wxFill()});
+$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#hero"))route();wxFill();vbSync()});
 (function(){var go=function(){setTimeout(wxFetch,1500)};if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
 /* theme: dark (default), light, sand. Set early by an inline script in index.html; saved in localStorage; ?theme=light|sand links work */
 var THEMES={dark:"#0E0907",light:"#FBF7F0",sand:"#E6DCCB"};
