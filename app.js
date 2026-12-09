@@ -14,7 +14,10 @@ var state={filter:"All",book:{in:"",out:"",guests:2,method:"ecocash"},host:{name
 /* photos: local webp files, lazy loaded, credit shown on the picture */
 function photo(id,cls,eager,defer){var c=CR[id];if(!c)return "";
  return '<figure class="ph '+(cls||"")+'"><img '+(defer?'data-src':'src')+'="img/'+id+'.webp" width="'+c[5]+'" height="'+c[6]+'" alt="'+esc(c[0])+'" loading="'+(eager?"eager":"lazy")+'" decoding="async"><figcaption>&copy; '+esc(c[1])+' · '+esc(c[2])+'</figcaption></figure>'}
-function gallery(ids){return '<div class="gal" id="gal" aria-label="Photo gallery">'+ids.map(function(i){return photo(i,"slide")}).join("")+'</div><div class="dots">Swipe for more photos ('+ids.length+')</div>'}
+function gallery(ids){var many=ids.length>1;
+ var clone=many?photo(ids[0],"slide clone").replace('<figure class="ph slide clone"','<figure class="ph slide clone" aria-hidden="true"').replace(/alt="[^"]*"/,'alt=""'):"";
+ return '<div class="galwrap"><div class="gal" id="gal" role="region" aria-roledescription="carousel" aria-label="Photo gallery">'+ids.map(function(i){return photo(i,"slide")}).join("")+clone+'</div>'+
+  '<div class="dots galbar">'+(many?'<span class="galpos" aria-live="off">Photo 1 of '+ids.length+'</span> · Swipe for more photos ('+ids.length+') <button class="mini galpause" type="button" aria-pressed="false" aria-label="Pause photo reel">Pause</button><span class="jhint galhint" hidden>&#128266; Tap for sound</span>':'Photo 1 of 1')+'</div></div>'}
 function badge(s){return '<div class="badge" data-reg="'+s.reg+'"><b>ZTA REGISTERED · '+esc(s.cat)+'</b>Reg no. '+s.reg+' <span class="demo">DEMO ONLY</span><br>Expires '+s.exp+' · invented number, not a real registration</div>'}
 function stayPhotos(s){return s.photos||dest(s.dest).photos}
 
@@ -43,6 +46,7 @@ V.explore=function(){
  return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><span class="hbtns"><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button><button class="mini" id="herojingle" type="button" aria-pressed="false" aria-label="Play the jingle with the slideshows">&#9834; Play with jingle</button><span class="jhint" id="jhint" hidden>&#128266; Tap for sound</span></span></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div>'+audPlayer("intro")+'<p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
  '<section id="souvintro" class="panel"><h2>Souvenirs &amp; crafts</h2><p>Shona stone sculpture, beadwork, baskets, mbira and more: ideas for keepsakes and where visitors usually find them.</p><a class="btn alt full" id="souvlink" href="#/souvenirs">See souvenirs &amp; crafts</a></section>'+
  '<section id="planintro" class="panel dark"><h2>Trip Planner</h2><p>Pin places on a map of Zimbabwe, get a sensible order, and see an example cost range with a stay and activities for each stop.</p><a class="btn full" href="#/plan" id="planlink">Plan a trip</a></section>'+
+ '<section id="kitintro" class="panel"><h2>Visitor toolkit</h2><p>Phrases in Shona and Ndebele, night safety and emergency numbers, fair prices, money, food and water, an offline map, hospitals, a lost-passport guide and etiquette.</p><a class="btn alt full" id="kitlink" href="#/help">Open the visitor toolkit</a></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
  '<section id="exintro" class="panel"><h2>Example stays (placeholders)</h2><p>Generic examples of the kinds of hotels and lodges visitors find in Harare, Victoria Falls and the Lowveld. They are placeholders, not real businesses, and cannot be booked here.</p><a class="btn alt full" href="#/examples">See '+D.EXAMPLES.length+' example stays</a></section>'+
  '<section id="stays"><h2 class="h-sub">Stays you can trust</h2><p class="lede">Only hosts registered with the Zimbabwe Tourism Authority (ZTA) appear here. Demo numbers only.</p><div class="chips" role="group" aria-label="Filter stays by destination">'+chips+'</div><p class="note" id="count" style="color:var(--mist)">Showing '+list.length+' of '+STAYS.length+' stays'+(state.filter==="All"?"":" in "+dest(state.filter).name)+'</p>'+list.map(stayCard).join("")+'</section>'+
@@ -58,7 +62,7 @@ V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
  return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+wxChip(d.id)+vbBadge(d.id)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
  sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
- '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
+ kitLinks(d.id,d.name)+'<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
  exSection(d.id)+
  '<h2 class="h-sub" id="nearby-do">Things to do</h2>'+(ac.length?ac.map(actCard).join(""):'<p class="note" style="color:var(--mist)">No mock activities here yet.</p>')+
  '<h2 class="h-sub" id="eat">Eat nearby</h2>'+(fd.length?fd.map(foodCard).join(""):'<p class="note" style="color:var(--mist)">No mock restaurants here yet. Ask your host about meals.</p>')+'</article>'};
@@ -178,6 +182,13 @@ var planLoading=false;
 V.plan=function(){if(window.DZPlan)return window.DZPlan.view();
  if(!planLoading){planLoading=true;var sc=document.createElement("script");sc.src="plan.js";sc.onload=function(){planLoading=false;if(/^#\/plan/.test(location.hash))route()};sc.onerror=function(){planLoading=false;var a=$("#plannote");if(a)a.textContent="The planner could not load. Check your connection and try again."};document.head.appendChild(sc)}
  return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Trip Planner</h1><p class="note" id="plannote" role="status">Loading the planner&hellip;</p>'};
+/* visitor toolkit: toolkit.js loads on first visit to #/help */
+var kitLoading=false;
+V.help=function(arg){if(window.DZKit)return window.DZKit.view(arg);
+ if(!kitLoading){kitLoading=true;var sc=document.createElement("script");sc.src="toolkit.js";sc.onload=function(){kitLoading=false;if(/^#\/help/.test(location.hash))route()};sc.onerror=function(){kitLoading=false;var a=$("#kitnote");if(a)a.textContent="The toolkit could not load. Check your connection and try again."};document.head.appendChild(sc)}
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Visitor toolkit</h1><p class="note" id="kitnote" role="status">Loading the toolkit&hellip;</p>'};
+var KIT_REG={vicfalls:"vicfalls",batoka:"vicfalls",kariba:"kariba",binga:"kariba",hwange:"parks",manapools:"parks",gonarezhou:"parks",matobo:"parks",nyanga:"east",chimanimani:"east",easthighlands:"east",harare:"harare",banket:"roads",bulawayo:"bulawayo",greatzim:"roads"};
+function kitLinks(id,name){return '<section class="panel" id="kitlinks"><h2>Travel help for '+esc(name)+'</h2><div class="kitlinks"><a class="chip" href="#/help/safety/'+(KIT_REG[id]||"")+'" id="kl-safety">&#9790; Night safety</a><a class="chip" href="#/help/clinics/'+id+'" id="kl-clinics">&#10010; Nearest hospitals</a><a class="chip" href="#/help/map/'+id+'" id="kl-map">&#128506; Offline map</a><a class="chip" href="#/help/phrases" id="kl-phrases">&#128172; Phrases</a><a class="chip" href="#/help/prices" id="kl-prices">&#9878; Fair prices</a></div></section>'}
 /* audio guides: recorded narration (edge-tts, en-ZA-LeahNeural). The file is only requested when Play is tapped (no src until then). */
 var AUD_EL=null;
 function audStop(){if(AUD_EL){try{AUD_EL.pause()}catch(e){}AUD_EL=null}}
@@ -276,6 +287,49 @@ function vbSync(){var run=!document.hidden&&!vbStill()&&document.querySelector("
  if(!run&&vbT){clearInterval(vbT);vbT=0}}
 document.addEventListener("visibilitychange",vbSync);
 window.DZVb={badge:vbBadge,fill:vbFill,sync:vbSync,vals:vbVals};
+/* Photo reels (destination and stay galleries): continuous auto-advance with the same horizontal sliding motion,
+   using native scroll-snap + smooth scrollTo (no layout animation). A clone of the first photo sits at the end so the
+   loop always moves forward: last -> clone (looks like the first) -> instant jump back to the real first photo.
+   Pauses on a hidden tab, on hover / keyboard focus, while a finger is on it, and with its own Pause button.
+   Static in reduced-motion and Lite (Lite hides galleries entirely). While a reel is on screen and cycling, the
+   jingle plays as its background music (see jgReel). */
+var REEL_MS=5000,reelT=0,reels=[],reelIO=null;
+function reelStill(){return vbStill()}
+function reelStop(){clearInterval(reelT);reelT=0;if(reelIO){try{reelIO.disconnect()}catch(e){}reelIO=null}reels=[];jgReelOn=false}
+function reelCycling(r){return !!r&&!r.user&&!reelStill()&&!document.hidden}
+function reelMusic(){var r=reels[0];return !!r&&reelCycling(r)&&r.vis}
+function reelUI(r){if(r.btn){r.btn.setAttribute("aria-pressed",String(r.user));r.btn.textContent=r.user?"Play":"Pause";r.btn.setAttribute("aria-label",(r.user?"Play":"Pause")+" photo reel")}
+ if(r.pos)r.pos.textContent="Photo "+(r.i+1)+" of "+r.n}
+function reelImg(r,k){var f=r.g.querySelectorAll(".ph.slide")[k];return f&&f.querySelector("img")}
+function reelReady(r,k){var im=reelImg(r,k);if(!im)return false;if(im.loading==="lazy")im.loading="eager";return im.complete&&im.naturalWidth>0}
+function reelTick(){var now=Date.now();reels.forEach(function(r){
+  if(!reelCycling(r)||r.hold||r.touch||now-r.last<REEL_MS-60)return;
+  var next=r.i+1;                                   /* r.i===n-1 -> the clone at index n */
+  reelReady(r,(next+1)%r.n);                        /* warm the photo after next */
+  if(!reelReady(r,next%r.n)&&!reelReady(r,next))return; /* never slide to an unloaded photo */
+  r.last=now;r.auto=true;r.g.scrollTo({left:next*r.g.clientWidth,behavior:"smooth"})})}
+function reelSettle(r){var w=r.g.clientWidth||1,k=Math.round(r.g.scrollLeft/w);
+ if(k>=r.n){r.g.style.scrollSnapType="none";r.g.style.scrollBehavior="auto";r.g.scrollLeft=0;void r.g.offsetWidth;r.g.style.scrollSnapType="";r.g.style.scrollBehavior="";k=0;r.wraps=(r.wraps||0)+1}
+ if(k!==r.i){r.i=k;if(!r.auto)r.last=Date.now()}r.auto=false;reelUI(r)}
+function reelInit(){
+ var g=document.getElementById("gal");if(!g)return;
+ var n=g.querySelectorAll(".ph.slide:not(.clone)").length;if(n<2)return;
+ var box=g.parentNode,r={g:g,n:n,i:0,user:false,hold:false,touch:false,last:Date.now(),btn:box.querySelector(".galpause"),pos:box.querySelector(".galpos"),wraps:0,auto:false};
+ var rc=g.getBoundingClientRect();r.vis=rc.bottom>0&&rc.top<innerHeight&&rc.width>0;
+ reels=[r];g._reel=r;
+ box.addEventListener("mouseenter",function(){r.hold=true});box.addEventListener("mouseleave",function(){r.hold=false;r.last=Date.now()});
+ box.addEventListener("focusin",function(e){if(e.target!==r.btn)r.hold=true});box.addEventListener("focusout",function(){r.hold=false});
+ g.addEventListener("touchstart",function(){r.touch=true},{passive:true});
+ g.addEventListener("touchend",function(){r.touch=false;r.last=Date.now()},{passive:true});
+ g.addEventListener("pointerdown",function(){r.last=Date.now()});
+ var st=0;g.addEventListener("scroll",function(){clearTimeout(st);st=setTimeout(function(){reelSettle(r)},140)},{passive:true});
+ if(r.btn)r.btn.addEventListener("click",function(){r.user=!r.user;r.last=Date.now();reelUI(r);jgReel(reelMusic())});
+ if(window.IntersectionObserver){reelIO=new IntersectionObserver(function(es){es.forEach(function(e){r.vis=e.isIntersecting&&e.intersectionRatio>=0.35});jgReel(reelMusic())},{threshold:[0,0.35,0.6]});reelIO.observe(g)}
+ reelUI(r);jgReelOn=reelMusic();
+ if(!reelStill())reelT=setInterval(reelTick,250)}
+function reelCheck(){var r=reels[0];if(!r)return;clearInterval(reelT);reelT=0;if(!reelStill())reelT=setInterval(reelTick,250);r.last=Date.now();jgReel(reelMusic())}
+document.addEventListener("visibilitychange",function(){if(reels[0]){reels[0].last=Date.now();jgReel(reelMusic())}});
+window.DZReelState=function(){var r=reels[0];return r?{i:r.i,n:r.n,user:r.user,vis:r.vis,wraps:r.wraps,cycling:reelCycling(r),timer:!!reelT}:null};
 /* Dzoka jingle ("Dzoka kuZimbabwe", (c) Elton Bryce / Dzoka, used with permission).
    A) Front page (#/explore, hero slideshows): tries to start the short chorus loop with the slideshows. If the browser
       blocks autoplay, it starts on the first real interaction (pointerdown / keydown / touchend; not scrolling) and shows
@@ -285,7 +339,7 @@ window.DZVb={badge:vbBadge,fill:vbFill,sync:vbSync,vals:vbVals};
    voice-planner speech is playing. Files are never requested before needed (preload="none"; on the front page the
    loop is only requested when playback is attempted or the visitor taps a jingle button). */
 var JG_KEY="dzoka-jingle",JG_LOOP="audio/dzoka-jingle-loop.opus",JG_FULL="audio/dzoka-jingle.opus",JG_VOL=0.55,JG_DUCK=0.2;
-var jgAudio=null,jgSrc="",jgPref=null,jgPlaying=false,jgAuto=false,jgWaiting=false,jgFront=false,jgDucks=0,jgFade=0;
+var jgReelOn=false,jgAudio=null,jgSrc="",jgPref=null,jgPlaying=false,jgAuto=false,jgWaiting=false,jgFront=false,jgDucks=0,jgFade=0;
 try{jgPref=localStorage.getItem(JG_KEY)}catch(e){}
 function jgSave(){try{if(jgPref)localStorage.setItem(JG_KEY,jgPref);else localStorage.removeItem(JG_KEY)}catch(e){}}
 function jgStill(){return (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||document.body.classList.contains("lite")}
@@ -306,15 +360,22 @@ function jgPlay(src,auto){
  var a=jgEl();jgSetSrc(src);a.volume=jgTargetVol();
  var p=a.play();
  if(p&&p.then){p.then(function(){
-   if(auto&&(!jgFront||jgStill()||jgPref==="off")){try{a.pause()}catch(e){}} /* started late after leaving front / Lite / turned off */
-   jgAuto=!!auto&&!a.paused;jgWaiting=false;jgDisarmIfPlaying();jgUI()}).catch(function(){if(auto&&jgFront&&!jgStill()&&jgPref!=="off"){jgWaiting=true;jgArmGesture()}jgUI()})}
+   if(auto&&(!jgWantAuto()||jgStill()||jgPref==="off")){try{a.pause()}catch(e){}} /* started late after leaving front / reel / Lite / turned off */
+   jgAuto=!!auto&&!a.paused;jgWaiting=false;jgDisarmIfPlaying();jgUI()}).catch(function(){if(auto&&jgWantAuto()&&!jgStill()&&jgPref!=="off"){jgWaiting=true;jgArmGesture()}jgUI()})}
  else{jgAuto=!!auto;jgUI()}}
+function jgWantAuto(){return jgFront||jgReelOn}
+function jgFadeOut(){var a=jgAudio;if(!a||a.paused){jgAuto=false;jgUI();return}jgFadeTo(0);setTimeout(function(){if(!jgWantAuto()||jgPref==="off"||jgStill()){try{a.pause()}catch(e){}jgAuto=false;a.volume=jgTargetVol();jgUI()}else jgFadeTo(jgTargetVol())},380)}
+/* reel music: on non-front pages, the jingle plays while a photo reel is on screen and cycling */
+function jgReel(on){jgReelOn=!!on;if(jgFront){jgUI();return}
+ if(jgReelOn){if(jgPref!=="off"&&!jgStill()&&(!jgAudio||jgAudio.paused))jgPlay(JG_LOOP,true);else if(jgAudio&&!jgAudio.paused&&jgAuto)jgFadeTo(jgTargetVol())}
+ else{jgWaiting=false;jgDisarmGesture();if(jgAuto&&jgPref!=="on")jgFadeOut()}
+ jgUI()}
 function jgPause(){if(jgAudio){try{jgAudio.pause()}catch(e){}}jgAuto=false;jgUI()}
 /* first-interaction fallback when autoplay is blocked */
 function jgGesture(e){
  if(e.type==="keydown"&&(e.key==="Tab"||e.metaKey||e.ctrlKey||e.altKey))return;
  jgDisarmGesture();
- if(!jgWaiting||!jgFront||jgPref==="off"||jgStill()){jgWaiting=false;jgUI();return}
+ if(!jgWaiting||!jgWantAuto()||jgPref==="off"||jgStill()){jgWaiting=false;jgUI();return}
  /* a tap on a jingle button is handled by that button */
  var t=e.target;if(t&&t.closest&&t.closest("#jingle,#herojingle")){jgWaiting=false;jgUI();return}
  jgPlay(JG_LOOP,true)}
@@ -330,7 +391,8 @@ function jgUI(){
  var on=!!jgAudio&&!jgAudio.paused;
  var h=$("#jingle");if(h){h.setAttribute("aria-pressed",String(on));h.innerHTML="&#9834; Jingle: "+(on?"on":"off");h.setAttribute("aria-label",(on?"Stop":"Play")+" the Dzoka jingle")}
  var hb=$("#herojingle");if(hb){hb.setAttribute("aria-pressed",String(on));hb.innerHTML=on?"&#9834; Jingle: on":"&#9834; Play with jingle";hb.setAttribute("aria-label",(on?"Stop":"Play")+" the jingle with the slideshows")}
- var hint=$("#jhint");if(hint)hint.hidden=!(jgWaiting&&jgFront&&!on)}
+ var hint=$("#jhint");if(hint)hint.hidden=!(jgWaiting&&jgFront&&!on);
+ var gh=document.querySelector(".galhint");if(gh)gh.hidden=!(jgWaiting&&jgReelOn&&!jgFront&&!on)}
 function jgRoute(isFront){
  var wasFront=jgFront;jgFront=isFront;
  if(isFront&&jgStill()&&jgAuto&&jgPref!=="on"){jgPause();jgWaiting=false;jgDisarmGesture()} /* Lite / reduced motion: no auto jingle */
@@ -340,17 +402,18 @@ function jgRoute(isFront){
    else if(jgPref==="on"&&jgAudio&&jgAudio.paused&&!jgStill())jgPlay(JG_LOOP,false);
   }
  }else{
+  if(jgReelOn){jgReel(true);return}  /* a photo reel is on screen: it keeps (or starts) the jingle */
   jgWaiting=false;jgDisarmGesture();
-  if(jgAuto&&jgPref!=="on")jgPause(); /* auto-started on the front page: stop when leaving */
+  if(jgAuto&&jgPref!=="on")jgPause(); /* auto-started on the front page / a reel: stop when leaving */
   else if(jgAudio&&!jgAudio.paused&&jgSrc===JG_LOOP&&jgPref==="on")jgSetSrc(JG_FULL); /* user switched it on: keep playing, full song */
  }
  jgUI()}
 /* router */
-var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore",souvenirs:"explore"};
+var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore",souvenirs:"explore",help:"help"};
 var redirTimer=null;
 var ALIAS={real:"examples",stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
- clearTimeout(redirTimer);stopHero();audStop();
+ clearTimeout(redirTimer);stopHero();audStop();reelStop();
  var h=(location.hash||"#/explore").replace(/^#\/?/,"").split("/"),name=h[0]||"explore",arg=h[1];
  if(ALIAS[name])name=ALIAS[name];
  if(name==="host"&&arg)name=arg==="licence"?"licence":arg==="growth"?"growth":"dash";
@@ -361,11 +424,13 @@ function route(){
  Array.prototype.forEach.call(document.querySelectorAll("#tabs a"),function(a){if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  window.scrollTo(0,0);
  if(name!=="d")state.from=null;
+ if(name==="help"&&window.DZKit)window.DZKit.bind();
  if(name==="plan"&&window.DZPlan)window.DZPlan.bind();
  if(name!=="plan"&&window.DZPlan&&window.DZPlan.voiceSync)window.DZPlan.voiceSync();
  audBind();
  if(name==="explore")startHero();
  wxFill();vbFill();vbSync();
+ reelInit();
  jgRoute(name==="explore");
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
@@ -402,7 +467,7 @@ app.addEventListener("change",function(e){
  var c=e.target.dataset&&e.target.dataset.check;if(c===undefined)return;state.checks[c]=e.target.checked;
  var n=CHECKS.filter(function(x,i){return state.checks[i]}).length;$("#prog").innerHTML="<b>"+n+" of "+CHECKS.length+" done</b>";
 });
-$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#hero"))route();wxFill();vbSync()});
+$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#hero"))route();wxFill();vbSync();reelCheck();if(window.DZKit)window.DZKit.liteSync()});
 (function(){var go=function(){setTimeout(wxFetch,1500)};if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
 /* theme: dark (default), light, sand. Set early by an inline script in index.html; saved in localStorage; ?theme=light|sand links work */
 var THEMES={dark:"#0E0907",light:"#FBF7F0",sand:"#E6DCCB"};
