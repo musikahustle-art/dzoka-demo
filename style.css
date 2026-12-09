@@ -288,3 +288,9 @@ body.lite .plth,body.lite #zwmap image{display:none}
 .agtr summary{cursor:pointer;font:600 13px var(--body);color:var(--accent-text);min-height:32px;padding:6px 0}
 .agtr p{margin:var(--s2) 0 0;font-size:14px;line-height:1.55;color:var(--text)}
 
+/* weather chips */
+.wx{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px;border-radius:var(--pill);font:600 12px/1.5 var(--body);letter-spacing:0;vertical-align:middle;white-space:nowrap;background:var(--surface2);color:var(--text);border:1px solid var(--line2)}
+.wx[hidden]{display:none}
+.dtxt .wx{background:rgba(14,9,7,.72);color:#FBF1DF;border-color:rgba(251,241,223,.35)}
+.htxt .wx{background:rgba(14,9,7,.72);color:#FBF1DF;border-color:rgba(251,241,223,.35);font-size:11px;margin-left:5px}
+.plname .wx{font-size:11px}

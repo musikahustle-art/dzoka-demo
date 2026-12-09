@@ -22,10 +22,10 @@ function stayPhotos(s){return s.photos||dest(s.dest).photos}
 function stayCard(s){return '<article class="flyer stay" data-stay="'+s.id+'">'+photo(stayPhotos(s)[0],"card")+'<div class="pad"><h3>'+esc(s.name)+' <span class="mock">MOCK</span></h3><p class="meta">'+esc(s.place)+' · host '+esc(s.host)+'</p>'+badge(s)+'<div class="row between"><div class="price">'+usd(s.price)+'<small> / night · '+zig(s.price)+'</small></div><a class="btn" href="#/stay/'+s.id+'">View</a></div></div></article>'}
 function foodCard(f){return '<article class="flyer rest" data-rest="'+f.id+'">'+(f.photo?photo(f.photo,"card short"):"")+'<div class="pad"><h3>'+esc(f.name)+' <span class="mock">MOCK</span></h3><p class="meta">'+esc(f.place)+' · '+f.type+'</p><p><b>Hours:</b> '+f.hours+'</p><ul class="menu">'+f.menu.map(function(m){return '<li><span>'+esc(m[0])+'</span><b>'+usd(m[1])+'</b></li>'}).join("")+'</ul><div class="rbook" id="rb'+f.id+'"><button class="btn alt" data-rbook="'+f.id+'" style="margin-top:10px">Book a table</button></div></div></article>'}
 function actCard(a){return '<article class="flyer act" data-act="'+a.id+'">'+photo(a.photo,"card short")+'<div class="pad"><h3>'+esc(a.name)+(a.desc.indexOf("Mock")===0?' <span class="mock">MOCK</span>':"")+'</h3><p class="meta">'+a.type+' · '+esc(dest(a.dest).name)+' · '+a.dur+'</p><p>'+esc(a.desc)+'</p><div class="row between"><div class="price">'+usd(a.price)+'<small> / person</small></div><button class="btn alt" data-abook="'+a.id+'">Reserve</button></div><p class="note" id="ab'+a.id+'" role="status"></p></div></article>'}
-function destCard(d,cls){return '<a class="dcard '+(cls||"")+'" href="#/d/'+d.id+'" data-dest="'+d.id+'">'+photo(d.photos[0],"dimg")+'<span class="dtxt"><b>'+esc(d.name)+'</b><small>'+esc(d.tag)+'</small></span></a>'}
+function destCard(d,cls){return '<a class="dcard '+(cls||"")+'" href="#/d/'+d.id+'" data-dest="'+d.id+'">'+photo(d.photos[0],"dimg")+'<span class="dtxt"><b>'+esc(d.name)+wxChip(d.id)+'</b><small>'+esc(d.tag)+'</small></span></a>'}
 function heroShow(key){var h=D.HERO[key];
  return '<section class="hshow" data-show="'+key+'" data-cur="0" aria-label="'+esc(h.label)+' slideshow"><div class="hframes">'+h.frames.map(function(f,i){
-  return '<a class="hf'+(i?"":" on")+'" href="'+f[3]+'" data-i="'+i+'"'+(i?' tabindex="-1" aria-hidden="true"':"")+'>'+photo(f[0],"hph",i===0,i>0)+'<span class="htxt"><i>'+esc(h.label)+'</i><b>'+esc(f[1])+'</b><small>'+esc(f[2])+'</small></span></a>'}).join("")+'</div><div class="hdots" aria-hidden="true">'+h.frames.map(function(f,i){return '<span'+(i?"":' class="on"')+'></span>'}).join("")+'</div></section>'}
+  return '<a class="hf'+(i?"":" on")+'" href="'+f[3]+'" data-i="'+i+'"'+(i?' tabindex="-1" aria-hidden="true"':"")+'>'+photo(f[0],"hph",i===0,i>0)+'<span class="htxt"><i>'+esc(h.label)+'</i><b>'+esc(f[1])+(/^#\/d\//.test(f[3])?wxChip(f[3].split("/")[2]):"")+'</b><small>'+esc(f[2])+'</small></span></a>'}).join("")+'</div><div class="hdots" aria-hidden="true">'+h.frames.map(function(f,i){return '<span'+(i?"":' class="on"')+'></span>'}).join("")+'</div></section>'}
 
 function exFor(id){return D.EXAMPLES.filter(function(r){return r.dest===id||r.also.indexOf(id)>=0})}
 function exCard(r){
@@ -55,7 +55,7 @@ V.dests=function(){var a=DEST.filter(function(d){return d.reel}),b=DEST.filter(f
 V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
- return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
+ return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+wxChip(d.id)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
  sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
  '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
  exSection(d.id)+
@@ -199,6 +199,43 @@ function audBind(){
    AUD_EL=au;
    if(au.paused){var p=au.play();if(p&&p.catch)p.catch(function(){})}else au.pause()});
   prog.hidden=false})}
+/* Live weather chips (Open-Meteo, CC BY 4.0). One batched request after page load, cached 30 min, skipped in Lite mode, hidden on any error. */
+var WX_LOCS=[["vicfalls",-17.9243,25.8572],["batoka",-17.9310,25.8300],["greatzim",-20.2674,30.9338],["binga",-17.6200,27.3400],["kariba",-16.5167,28.8000],["nyanga",-18.2167,32.7500],["matobo",-20.5500,28.5100],["chimanimani",-19.8000,32.8667],["hwange",-18.7300,26.9500],["gonarezhou",-21.6700,31.6300],["manapools",-15.7300,29.3700],["easthighlands",-18.9700,32.6700],["harare",-17.8292,31.0522],["bulawayo",-20.1500,28.5800],["banket",-17.3833,30.4000]];
+var WX_KEY="dzoka-wx",WX_TTL=30*60*1000,wxData=null;
+function wxIcon(code,day){
+ if(code===0)return day?["☀","Clear sky"]:["☾","Clear sky"];
+ if(code===1)return day?["🌤","Mainly clear"]:["☾","Mainly clear"];
+ if(code===2)return ["⛅","Partly cloudy"];
+ if(code===3)return ["☁","Overcast"];
+ if(code===45||code===48)return ["🌫","Fog"];
+ if(code>=51&&code<=57)return ["🌦","Drizzle"];
+ if(code>=61&&code<=67)return ["🌧","Rain"];
+ if(code>=71&&code<=77)return ["🌨","Snow"];
+ if(code>=80&&code<=82)return ["🌦","Rain showers"];
+ if(code===85||code===86)return ["🌨","Snow showers"];
+ if(code>=95)return ["⛈","Thunderstorm"];
+ return ["☁","Cloudy"]}
+function wxChip(id){if(!id)return "";return '<span class="wx" data-wx="'+id+'" hidden></span>'}
+function wxFill(){
+ var on=!!wxData&&!document.body.classList.contains("lite");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-wx]"),function(el){
+  var w=on&&wxData[el.getAttribute("data-wx")];
+  if(!w){el.hidden=true;el.innerHTML="";return}
+  var ic=wxIcon(w.c,w.d),t=Math.round(w.t);
+  el.innerHTML='<span aria-hidden="true">'+ic[0]+'</span> '+t+'°C<span class="sr">. Weather now: '+ic[1]+', '+t+' degrees Celsius</span>';
+  el.title="Live weather from Open-Meteo";el.hidden=false})}
+function wxStore(d){try{localStorage.setItem(WX_KEY,JSON.stringify({at:Date.now(),d:d}))}catch(e){}}
+function wxCached(){try{var j=JSON.parse(localStorage.getItem(WX_KEY)||"null");if(j&&j.d&&Date.now()-j.at<WX_TTL)return j.d}catch(e){}return null}
+function wxFetch(){
+ if(document.body.classList.contains("lite")||!window.fetch)return;
+ var c=wxCached();if(c){wxData=c;wxFill();return}
+ var u="https://api.open-meteo.com/v1/forecast?latitude="+WX_LOCS.map(function(l){return l[1]}).join(",")+"&longitude="+WX_LOCS.map(function(l){return l[2]}).join(",")+"&current=temperature_2m,weather_code,is_day&timezone=Africa%2FHarare";
+ var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},12000);
+ fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  clearTimeout(to);var a=Array.isArray(j)?j:[j],d={};
+  WX_LOCS.forEach(function(l,i){var x=a[i]&&a[i].current;if(x&&typeof x.temperature_2m==="number")d[l[0]]={t:x.temperature_2m,c:x.weather_code,d:x.is_day}});
+  if(!Object.keys(d).length)return;wxData=d;wxStore(d);wxFill()}).catch(function(){clearTimeout(to)})}
+window.DZWx={chip:wxChip,fill:wxFill};
 /* router */
 var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore"};
 var redirTimer=null;
@@ -218,6 +255,7 @@ function route(){
  if(name==="plan"&&window.DZPlan)window.DZPlan.bind();
  audBind();
  if(name==="explore")startHero();
+ wxFill();
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
 window.addEventListener("hashchange",route);
@@ -246,7 +284,8 @@ app.addEventListener("change",function(e){
  var c=e.target.dataset&&e.target.dataset.check;if(c===undefined)return;state.checks[c]=e.target.checked;
  var n=CHECKS.filter(function(x,i){return state.checks[i]}).length;$("#prog").innerHTML="<b>"+n+" of "+CHECKS.length+" done</b>";
 });
-$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#hero"))route()});
+$("#lite").addEventListener("click",function(){var on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);document.documentElement.classList.toggle("lite",on);this.setAttribute("aria-pressed",String(on));this.textContent="Lite: "+(on?"on":"off");if($("#hero"))route();wxFill()});
+(function(){var go=function(){setTimeout(wxFetch,1500)};if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
 /* theme: dark (default), light, sand. Set early by an inline script in index.html; saved in localStorage; ?theme=light|sand links work */
 var THEMES={dark:"#0E0907",light:"#FBF7F0",sand:"#E6DCCB"};
 function setTheme(t,save){if(!THEMES[t])t="sand";var h=document.documentElement;h.setAttribute("data-theme",t);
