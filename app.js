@@ -114,14 +114,38 @@ function startHero(){
  var userPaused=rm||document.body.classList.contains("lite"),hold=false;
  function setBtn(){btn.textContent=userPaused?"Play":"Pause";btn.setAttribute("aria-label",userPaused?"Play slideshows":"Pause slideshows");btn.setAttribute("aria-pressed",String(userPaused))}
  function load(show,i){var f=show.querySelectorAll(".hf")[i],im=f&&f.querySelector("img[data-src]");if(im){im.src=im.getAttribute("data-src");im.removeAttribute("data-src")}}
- function show(s,n){var fr=s.querySelectorAll(".hf"),dots=s.querySelectorAll(".hdots span"),c=+s.dataset.cur;
-  fr[c].classList.remove("on");fr[c].setAttribute("tabindex","-1");fr[c].setAttribute("aria-hidden","true");dots[c].classList.remove("on");
-  load(s,n);fr[n].classList.add("on");fr[n].removeAttribute("tabindex");fr[n].removeAttribute("aria-hidden");dots[n].classList.add("on");s.dataset.cur=n;
+ var SLIDE_MS=700;
+ function ready(f){var im=f.querySelector("img");return !im||(!im.getAttribute("data-src")&&im.complete&&im.naturalWidth>0)}
+ function cut(f){f.style.transition="none"}
+ function unc(f){f.style.transition=""}
+ /* Finish any slide still running on this slideshow at once (without motion). */
+ function settle(s){var t=s._t;if(!t)return;s._t=null;clearTimeout(t.timer);finish(s,t)}
+ function finish(s,t){var fr=s.querySelectorAll(".hf"),o=fr[t.o],nw=fr[t.n];
+  cut(o);cut(nw);
+  o.classList.remove("on","away","back");
+  nw.classList.remove("back","go","on-stage");nw.classList.add("on");
+  void nw.offsetWidth;unc(o);unc(nw)}
+ /* Slide: the new photo enters from the right (or left when going back) and pushes the old one out. Transform-only.
+    Wrapping from the last frame to the first uses the same forward direction, so there is no rewind sweep. */
+ function slide(s,n,dir){var fr=s.querySelectorAll(".hf"),dots=s.querySelectorAll(".hdots span"),c=+s.dataset.cur,o=fr[c],nw=fr[n],still=rm||document.body.classList.contains("lite");
+  settle(s);load(s,n);
+  if(!still){
+   cut(nw);cut(o);
+   nw.classList.toggle("back",dir<0);nw.classList.add("go");   /* park the new photo off-screen, visible, no motion */
+   void nw.offsetWidth;
+   unc(nw);unc(o);
+   o.classList.add("away");if(dir<0)o.classList.add("back");
+   nw.classList.add("on-stage");
+   var t={o:c,n:n};s._t=t;t.timer=setTimeout(function(){s._t=null;finish(s,t)},SLIDE_MS+60)
+  }else{o.classList.remove("on");nw.classList.add("on")}
+  o.setAttribute("tabindex","-1");o.setAttribute("aria-hidden","true");nw.removeAttribute("tabindex");nw.removeAttribute("aria-hidden");
+  dots[c].classList.remove("on");dots[n].classList.add("on");s.dataset.cur=n;
   load(s,(n+1)%fr.length)}
- function tick(){if(userPaused||hold||document.hidden)return;
-  shows.forEach(function(s){var fr=s.querySelectorAll(".hf"),n=(+s.dataset.cur+1)%fr.length,im=fr[n].querySelector("img");
-   if(im&&im.getAttribute("data-src")){load(s,n);return}   /* not fetched yet: start the fetch, show it next tick */
-   if(im&&!im.complete)return;show(s,n)})}
+ function show(s,n){slide(s,n,1)}
+ function step(dir){shows.forEach(function(s){var fr=s.querySelectorAll(".hf"),n=(+s.dataset.cur+dir+fr.length)%fr.length;
+   if(!ready(fr[n])){load(s,n);return}   /* never slide to an image that has not loaded */
+   slide(s,n,dir)})}
+ function tick(){if(userPaused||hold||document.hidden)return;step(1)}
  function sync(){if(userPaused||document.hidden){clearInterval(heroT);heroT=0}else if(!heroT)heroT=setInterval(tick,5000)}
  setBtn();
  btn.addEventListener("click",function(){userPaused=!userPaused;setBtn();sync()});
@@ -129,6 +153,14 @@ function startHero(){
  hs.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")hold=true},true);
  hs.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")hold=false},true);
  hs.addEventListener("focusin",function(){hold=true});hs.addEventListener("focusout",function(){hold=false});
+ /* optional touch swipe: left = next, right = previous; auto-advance does not depend on it */
+ var sx=0,sy=0,st=0;
+ hs.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ hs.addEventListener("touchend",function(e){var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.3||Date.now()-st>900)return;
+  var a=e.target.closest&&e.target.closest("a.hf");if(a){a._swiped=Date.now()}
+  step(dx<0?1:-1)},{passive:true});
+ hs.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.hf");if(a&&a._swiped&&Date.now()-a._swiped<400){e.preventDefault();e.stopPropagation();a._swiped=0}},true);
  heroOn={tick:tick,paused:function(){return userPaused}};
  if(!userPaused){var pre=function(){shows.forEach(function(s){load(s,1)})};if(document.readyState==="complete")setTimeout(pre,400);else window.addEventListener("load",function(){setTimeout(pre,400)},{once:true})}
  sync()}
