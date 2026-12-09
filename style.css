@@ -328,3 +328,10 @@ body.lite .plth,body.lite #zwmap image{display:none}
 .svwhere{color:var(--mist)}
 .svprice{font-weight:700}
 body.lite .svcard .ph{display:none}
+/* Dzoka jingle controls */
+.jbtn{white-space:nowrap}
+.jbtn[aria-pressed="true"],#herojingle[aria-pressed="true"]{background:var(--pressed-bg);color:var(--pressed-fg);border-color:var(--pressed-bg)}
+.hbtns{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s2)}
+.jhint{display:inline-block;font:600 12px var(--body);color:var(--text);background:var(--surface);border:1px solid var(--line2);border-radius:var(--pill);padding:4px 10px;white-space:nowrap}
+.jhint[hidden]{display:none}
+@media(max-width:420px){.top{gap:6px}.top .lite{padding-left:8px;padding-right:8px}}

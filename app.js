@@ -40,7 +40,7 @@ V.explore=function(){
  var used=[];STAYS.forEach(function(s){if(used.indexOf(s.dest)<0)used.push(s.dest)});
  var list=STAYS.filter(function(s){return state.filter==="All"||s.dest===state.filter});
  var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
- return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div>'+audPlayer("intro")+'<p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
+ return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><span class="hbtns"><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button><button class="mini" id="herojingle" type="button" aria-pressed="false" aria-label="Play the jingle with the slideshows">&#9834; Play with jingle</button><span class="jhint" id="jhint" hidden>&#128266; Tap for sound</span></span></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div>'+audPlayer("intro")+'<p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
  '<section id="souvintro" class="panel"><h2>Souvenirs &amp; crafts</h2><p>Shona stone sculpture, beadwork, baskets, mbira and more: ideas for keepsakes and where visitors usually find them.</p><a class="btn alt full" id="souvlink" href="#/souvenirs">See souvenirs &amp; crafts</a></section>'+
  '<section id="planintro" class="panel dark"><h2>Trip Planner</h2><p>Pin places on a map of Zimbabwe, get a sensible order, and see an example cost range with a stay and activities for each stop.</p><a class="btn full" href="#/plan" id="planlink">Plan a trip</a></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
@@ -109,7 +109,7 @@ V.souvenirs=function(){var L=D.SOUVENIRS||[];
   '<p class="svprice"><span class="demodemo">EXAMPLE</span> '+esc(s.price)+'</p></div></article>'}).join("")+'</div>'+
  '<div class="panel" id="svnote"><h2>Buying souvenirs</h2><p>Buy from licensed sellers and keep your receipt. Rules on taking large stone or wooden carvings out of the country can apply, so check the current export rules before you buy a big piece, and ask the seller for any paperwork.</p><p class="note">Places named here are general areas, not particular shops. Nothing here is for sale through Dzoka.</p></div>'};
 V.credits=function(){var ids=Object.keys(CR);
- return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Photo credits</h1><div class="panel" id="credits"><p class="note" style="margin-top:0">All '+ids.length+' photos come from <b>Wikimedia Commons</b> under free licences (CC BY, CC BY-SA, CC0 or public domain). Files are stored on this site, never hotlinked. Photos were cropped, resized and compressed; adapted photos keep their original licences. Some pictures show nearby places, or only the setting, as captioned.</p><ol class="creds">'+ids.map(function(i){var c=CR[i];return '<li data-credit="'+i+'"><b>'+esc(c[0])+'</b><br>Author: '+esc(c[1])+' · Licence: <a href="'+esc(c[3])+'" rel="noopener" target="_blank">'+esc(c[2])+'</a> · <a href="'+esc(c[4])+'" rel="noopener" target="_blank">Source</a></li>'}).join("")+'</ol></div>'};
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Photo credits</h1><div class="panel" id="credits"><p class="note" style="margin-top:0">All '+ids.length+' photos come from <b>Wikimedia Commons</b> under free licences (CC BY, CC BY-SA, CC0 or public domain). Files are stored on this site, never hotlinked. Photos were cropped, resized and compressed; adapted photos keep their original licences. Some pictures show nearby places, or only the setting, as captioned.</p><ol class="creds">'+ids.map(function(i){var c=CR[i];return '<li data-credit="'+i+'"><b>'+esc(c[0])+'</b><br>Author: '+esc(c[1])+' · Licence: <a href="'+esc(c[3])+'" rel="noopener" target="_blank">'+esc(c[2])+'</a> · <a href="'+esc(c[4])+'" rel="noopener" target="_blank">Source</a></li>'}).join("")+'</ol><p class="note" id="jinglecredit">Jingle: &lsquo;Dzoka kuZimbabwe&rsquo;, &copy; Elton Bryce / Dzoka, used with permission</p></div>'};
 
 /* hero slideshows: one shared timer, crossfade by opacity, first frame eager, others load just before they show */
 var heroT=0,heroOn=null;
@@ -196,7 +196,8 @@ function audBind(){
   var secs=+box.dataset.secs,idle=lbl.textContent,au=null;
   function ui(playing){btn.setAttribute("aria-pressed",String(playing));ic.innerHTML=playing?"&#10074;&#10074;":"&#9654;";lbl.textContent=playing?"Pause":(au&&au.currentTime>0&&!au.ended?"Resume":idle)}
   btn.addEventListener("click",function(){
-   if(!au){au=new Audio();au.preload="none";au.src=box.dataset.audio;AUD_EL=au;
+   if(!au){au=new Audio();au.preload="none";au.src=box.dataset.audio;au._dzGuide=true;AUD_EL=au;
+    ["play","pause","ended","emptied","abort"].forEach(function(n){au.addEventListener(n,jgMedia)});
     au.addEventListener("timeupdate",function(){var d=au.duration&&isFinite(au.duration)?au.duration:secs,p=Math.min(100,au.currentTime/d*100);fill.style.width=p+"%";bar.setAttribute("aria-valuenow",String(Math.round(p)));tm.textContent=audFmt(au.currentTime)+" / "+audFmt(d)});
     au.addEventListener("loadedmetadata",function(){if(isFinite(au.duration))tm.textContent=audFmt(au.currentTime)+" / "+audFmt(au.duration)});
     au.addEventListener("ended",function(){ui(false);lbl.textContent=idle;fill.style.width="0%"});
@@ -275,6 +276,75 @@ function vbSync(){var run=!document.hidden&&!vbStill()&&document.querySelector("
  if(!run&&vbT){clearInterval(vbT);vbT=0}}
 document.addEventListener("visibilitychange",vbSync);
 window.DZVb={badge:vbBadge,fill:vbFill,sync:vbSync,vals:vbVals};
+/* Dzoka jingle ("Dzoka kuZimbabwe", (c) Elton Bryce / Dzoka, used with permission).
+   A) Front page (#/explore, hero slideshows): tries to start the short chorus loop with the slideshows. If the browser
+      blocks autoplay, it starts on the first real interaction (pointerdown / keydown / touchend; not scrolling) and shows
+      a "Tap for sound" hint meanwhile. Leaving the front page stops it unless the visitor switched it on themselves.
+   B) Other pages: never auto-plays; only the header "Jingle" button starts or stops the full song.
+   Both controls share one audio element and one state. Ducks to 20% while an audio guide, the welcome intro or
+   voice-planner speech is playing. Files are never requested before needed (preload="none"; on the front page the
+   loop is only requested when playback is attempted or the visitor taps a jingle button). */
+var JG_KEY="dzoka-jingle",JG_LOOP="audio/dzoka-jingle-loop.opus",JG_FULL="audio/dzoka-jingle.opus",JG_VOL=0.55,JG_DUCK=0.2;
+var jgAudio=null,jgSrc="",jgPref=null,jgPlaying=false,jgAuto=false,jgWaiting=false,jgFront=false,jgDucks=0,jgFade=0;
+try{jgPref=localStorage.getItem(JG_KEY)}catch(e){}
+function jgSave(){try{if(jgPref)localStorage.setItem(JG_KEY,jgPref);else localStorage.removeItem(JG_KEY)}catch(e){}}
+function jgStill(){return (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||document.body.classList.contains("lite")}
+function jgEl(){if(!jgAudio){jgAudio=new Audio();jgAudio.preload="none";jgAudio.loop=true;jgAudio.volume=JG_VOL;
+  jgAudio.addEventListener("playing",function(){jgPlaying=true;jgUI()});
+  jgAudio.addEventListener("pause",function(){jgPlaying=false;jgUI()})}return jgAudio}
+function jgSetSrc(src){var a=jgEl();if(jgSrc!==src){var was=!a.paused;jgSrc=src;a.src=src;if(was)a.play().catch(function(){})}}
+function jgTargetVol(){return jgDucks>0?JG_VOL*JG_DUCK:JG_VOL}
+function jgFadeTo(v){var a=jgEl();clearInterval(jgFade);var from=a.volume,steps=8,i=0;
+ if(Math.abs(from-v)<0.005){a.volume=v;return}
+ jgFade=setInterval(function(){i++;a.volume=Math.max(0,Math.min(1,from+(v-from)*i/steps));if(i>=steps)clearInterval(jgFade)},40)}
+function jgDuckStart(){jgDucks++;if(jgAudio)jgFadeTo(jgTargetVol())}
+function jgDuckEnd(){jgDucks=Math.max(0,jgDucks-1);if(jgAudio)jgFadeTo(jgTargetVol())}
+window.DZJingleDuck={start:jgDuckStart,end:jgDuckEnd};
+/* debug/test hook: read-only state */
+window.DZJingleState=function(){return {paused:jgAudio?jgAudio.paused:null,src:jgSrc.replace("audio/",""),auto:jgAuto,waiting:jgWaiting,front:jgFront,pref:jgPref,ducks:jgDucks,vol:jgAudio?Math.round(jgAudio.volume*1000)/1000:null,t:jgAudio?Math.round(jgAudio.currentTime*10)/10:null,preload:jgAudio?jgAudio.preload:null}};
+function jgPlay(src,auto){
+ var a=jgEl();jgSetSrc(src);a.volume=jgTargetVol();
+ var p=a.play();
+ if(p&&p.then){p.then(function(){
+   if(auto&&(!jgFront||jgStill()||jgPref==="off")){try{a.pause()}catch(e){}} /* started late after leaving front / Lite / turned off */
+   jgAuto=!!auto&&!a.paused;jgWaiting=false;jgDisarmIfPlaying();jgUI()}).catch(function(){if(auto&&jgFront&&!jgStill()&&jgPref!=="off"){jgWaiting=true;jgArmGesture()}jgUI()})}
+ else{jgAuto=!!auto;jgUI()}}
+function jgPause(){if(jgAudio){try{jgAudio.pause()}catch(e){}}jgAuto=false;jgUI()}
+/* first-interaction fallback when autoplay is blocked */
+function jgGesture(e){
+ if(e.type==="keydown"&&(e.key==="Tab"||e.metaKey||e.ctrlKey||e.altKey))return;
+ jgDisarmGesture();
+ if(!jgWaiting||!jgFront||jgPref==="off"||jgStill()){jgWaiting=false;jgUI();return}
+ /* a tap on a jingle button is handled by that button */
+ var t=e.target;if(t&&t.closest&&t.closest("#jingle,#herojingle")){jgWaiting=false;jgUI();return}
+ jgPlay(JG_LOOP,true)}
+function jgDisarmIfPlaying(){if(jgAudio&&!jgAudio.paused)jgDisarmGesture()}
+function jgArmGesture(){["pointerdown","keydown","touchend"].forEach(function(n){document.addEventListener(n,jgGesture,true)})}
+function jgDisarmGesture(){["pointerdown","keydown","touchend"].forEach(function(n){document.removeEventListener(n,jgGesture,true)})}
+/* user pressed one of the two controls */
+function jgToggle(){
+ if(jgAudio&&!jgAudio.paused){jgPref="off";jgSave();jgWaiting=false;jgDisarmGesture();jgPause();return}
+ jgPref="on";jgSave();jgWaiting=false;jgDisarmGesture();
+ jgPlay(jgFront?JG_LOOP:JG_FULL,false)}
+function jgUI(){
+ var on=!!jgAudio&&!jgAudio.paused;
+ var h=$("#jingle");if(h){h.setAttribute("aria-pressed",String(on));h.innerHTML="&#9834; Jingle: "+(on?"on":"off");h.setAttribute("aria-label",(on?"Stop":"Play")+" the Dzoka jingle")}
+ var hb=$("#herojingle");if(hb){hb.setAttribute("aria-pressed",String(on));hb.innerHTML=on?"&#9834; Jingle: on":"&#9834; Play with jingle";hb.setAttribute("aria-label",(on?"Stop":"Play")+" the jingle with the slideshows")}
+ var hint=$("#jhint");if(hint)hint.hidden=!(jgWaiting&&jgFront&&!on)}
+function jgRoute(isFront){
+ var wasFront=jgFront;jgFront=isFront;
+ if(isFront&&jgStill()&&jgAuto&&jgPref!=="on"){jgPause();jgWaiting=false;jgDisarmGesture()} /* Lite / reduced motion: no auto jingle */
+ if(isFront){
+  if(!wasFront||!jgAudio||jgAudio.paused){
+   if(jgPref!=="off"&&!jgStill()&&(!jgAudio||jgAudio.paused))jgPlay(JG_LOOP,true);
+   else if(jgPref==="on"&&jgAudio&&jgAudio.paused&&!jgStill())jgPlay(JG_LOOP,false);
+  }
+ }else{
+  jgWaiting=false;jgDisarmGesture();
+  if(jgAuto&&jgPref!=="on")jgPause(); /* auto-started on the front page: stop when leaving */
+  else if(jgAudio&&!jgAudio.paused&&jgSrc===JG_LOOP&&jgPref==="on")jgSetSrc(JG_FULL); /* user switched it on: keep playing, full song */
+ }
+ jgUI()}
 /* router */
 var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore",souvenirs:"explore"};
 var redirTimer=null;
@@ -296,13 +366,21 @@ function route(){
  audBind();
  if(name==="explore")startHero();
  wxFill();vbFill();vbSync();
+ jgRoute(name==="explore");
  if(name==="redirect")redirTimer=setTimeout(function(){location.hash="#/pay"},1400);
 }
 window.addEventListener("hashchange",route);
+/* duck jingle while an audio guide or the welcome intro plays */
+function jgMedia(e){var m=e.target;if(!m||m.tagName!=="AUDIO"||m===jgAudio)return;
+ if(!m._dzGuide||!(m instanceof HTMLMediaElement))return; /* audio guides and the welcome intro */
+ if(e.type==="play"){if(!m._jgDuck){m._jgDuck=true;jgDuckStart()}}
+ else if(m._jgDuck){m._jgDuck=false;jgDuckEnd()}}
+
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#jingle,#herojingle");if(b)jgToggle()});
 app.addEventListener("click",function(e){var fa=e.target.closest("a[data-from]");if(fa)state.from=fa.dataset.from});
 app.addEventListener("click",function(e){
  var t=e.target.closest("[data-filter],[data-go],[data-method],[data-rbook],[data-abook],[data-rconfirm]");if(!t)return;
- if(t.dataset.filter){state.filter=t.dataset.filter;stopHero();var y=window.scrollY;app.innerHTML=V.explore();startHero();audBind();window.scrollTo(0,y)}
+ if(t.dataset.filter){state.filter=t.dataset.filter;stopHero();var y=window.scrollY;app.innerHTML=V.explore();startHero();audBind();jgRoute(true);window.scrollTo(0,y)}
  else if(t.dataset.go){location.hash=t.dataset.go}
  else if(t.dataset.method){state.book.method=t.dataset.method;Array.prototype.forEach.call(app.querySelectorAll("[data-method]"),function(b){b.setAttribute("aria-pressed",String(b===t))})}
  else if(t.dataset.rbook){var id=t.dataset.rbook;$("#rb"+id).innerHTML='<label for="rt'+id+'">Time</label><select id="rt'+id+'"><option>12:30</option><option>13:30</option><option>19:00</option><option>20:00</option></select><label for="rp'+id+'">Party size</label><select id="rp'+id+'"><option>2</option><option>4</option><option>6</option></select><button class="btn" data-rconfirm="'+id+'" style="margin-top:10px">Confirm booking</button>'}

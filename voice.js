@@ -71,7 +71,11 @@ function log(heard,reply){
  l.appendChild(d);while(l.children.length>6)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight}
 function speak(t){
  if(!window.speechSynthesis)return;
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[“”]/g,""));u.lang="en-ZA";u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[“”]/g,""));u.lang="en-ZA";u.rate=1;
+  /* duck the jingle while the planner speaks */
+  u.onstart=function(){var JD=window.DZJingleDuck;if(JD&&!u._jd){u._jd=true;JD.start()}};
+  u.onend=u.onerror=function(){var JD=window.DZJingleDuck;if(JD&&u._jd){u._jd=false;JD.end()}};
+  speechSynthesis.speak(u)}catch(e){}}
 function handle(text){
  text=String(text||"").trim();if(!text)return;
  var r;try{r=parse(text)}catch(e){r={reply:"Sorry, something went wrong with that command."}}
