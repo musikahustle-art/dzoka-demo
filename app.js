@@ -53,11 +53,32 @@ V.examples=function(){var seen=[],out="";D.EXAMPLES.forEach(function(r){if(seen.
  return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Example stays (placeholders)</h1><div class="panel dark" id="examplenote"><p class="note" style="margin-top:0"><b>Invented examples.</b> Nothing on this page is a real business, and nothing can be booked. No ZTA badges, prices or ratings are shown. Real hotels, lodges and operators will appear only after they give permission or agree a listing partnership (see <a href="#/host/growth" style="color:var(--spray)">Growth &amp; Partnerships</a>).</p></div>'+out};
 V.dests=function(){var a=DEST.filter(function(d){return d.reel}),b=DEST.filter(function(d){return !d.reel});
  return '<h1 class="h-title">Destinations</h1><p class="lede">Pick a place. Each page covers what it is, the best time, how to get there, and stays, things to do and food nearby.</p><h2 class="h-sub">Highlights</h2><div class="dgrid" id="dlist">'+a.map(function(d){return destCard(d)}).join("")+'</div><h2 class="h-sub">Cities and rural stays</h2><div class="dgrid">'+b.map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/examples">Example stays (placeholders)</a></p>'};
+/* rock paintings: sections inside destination pages (no standalone page) */
+function rockLinks(l){return l.map(function(x){return '<a href="'+esc(x[1])+'" rel="noopener" target="_blank">'+esc(x[0])+'</a>'}).join(" · ")}
+function rockCard(s){return '<article class="flyer rkcard" data-rock="'+s.id+'">'+(s.photo?photo(s.photo,"card"):"")+(s.photo2?photo(s.photo2,"card"):"")+
+ '<div class="pad"><h3>'+esc(s.name)+'</h3><p class="meta">'+esc(s.where)+'</p>'+
+ (s.photo?"":'<p class="note rknophoto">No licensed photo of this shelter is available yet.</p>')+
+ '<p><b>What the paintings show:</b> '+esc(s.shows)+'</p>'+
+ '<p class="rkage"><b>Age:</b> '+esc(s.age)+'</p>'+
+ '<p><b>How to visit:</b> '+esc(s.visit)+'</p>'+
+ '<p class="rketi"><b>Etiquette:</b> do not touch, do not wet, no flash.'+(s.extra?' '+esc(s.extra):"")+'</p>'+
+ '<p class="note rksrc"><b>Sources:</b> '+rockLinks(s.src)+'</p></div></article>'}
+function rockSection(id){var R=D.ROCK;if(!R)return "";var L=R.sites.filter(function(s){return s.dest===id});if(!L.length)return "";
+ var ss=R.secsrc[id]||[];
+ return '<section class="panel" id="rock"><h2>Rock paintings</h2><p>'+esc(R.secintro[id]||"")+'</p>'+(ss.length?'<p class="note rksrc"><b>Sources:</b> '+rockLinks(ss)+'</p>':"")+
+ '<p class="note">About San rock art: <a href="#/d/greatzim/rockart">what it is and how it is read</a>. Ages are approximate and come from the sources listed on each site. Fees, hours and access change, so check before you go.</p></section>'+
+ '<div class="rkgrid" id="rocksites">'+L.map(rockCard).join("")+'</div>'+
+ '<section class="panel" id="rocketi"><h2>Rock art etiquette</h2><ul class="rkul">'+R.etiquette.map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul><p class="note rksrc"><b>Source:</b> '+rockLinks(R.etisrc)+'</p></section>'}
+function rockIntro(id){var R=D.ROCK;if(!R||id!=="greatzim")return "";
+ var sec=function(dst){return R.sites.filter(function(s){return s.dest===dst}).map(function(s){return s.name}).join(", ")};
+ return '<section class="panel" id="rockart"><h2>Rock paintings of Zimbabwe</h2><p>'+esc(R.about)+'</p><p class="note rksrc"><b>Source:</b> '+rockLinks(R.aboutsrc)+'</p>'+
+ '<ul class="rkul rklinks"><li><a href="#/d/matobo/rock" id="rocklink-matobo">Matobo Hills</a>: '+esc(sec("matobo"))+'</li><li><a href="#/d/easthighlands/rock" id="rocklink-east">Eastern Highlands</a>: '+esc(sec("easthighlands"))+'</li><li><a href="#/d/harare/rock" id="rocklink-harare">Harare</a>: '+esc(sec("harare"))+'</li></ul></section>'}
 V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
  return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+wxChip(d.id)+vbBadge(d.id)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
  sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
+ rockIntro(d.id)+rockSection(d.id)+
  '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
  exSection(d.id)+
  '<h2 class="h-sub" id="nearby-do">Things to do</h2>'+(ac.length?ac.map(actCard).join(""):'<p class="note" style="color:var(--mist)">No mock activities here yet.</p>')+
@@ -360,6 +381,7 @@ function route(){
  var t=TAB[name];
  Array.prototype.forEach.call(document.querySelectorAll("#tabs a"),function(a){if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  window.scrollTo(0,0);
+ if(name==="d"&&(h[2]==="rock"||h[2]==="rockart")){var an=document.getElementById(h[2]);if(an){var tp=document.querySelector(".top"),tb=document.getElementById("tabs");window.scrollTo(0,an.getBoundingClientRect().top+window.pageYOffset-((tp?tp.offsetHeight:0)+(tb?tb.offsetHeight:0)+8))}}
  if(name!=="d")state.from=null;
  if(name==="plan"&&window.DZPlan)window.DZPlan.bind();
  if(name!=="plan"&&window.DZPlan&&window.DZPlan.voiceSync)window.DZPlan.voiceSync();

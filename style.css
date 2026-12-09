@@ -335,3 +335,17 @@ body.lite .svcard .ph{display:none}
 .jhint{display:inline-block;font:600 12px var(--body);color:var(--text);background:var(--surface);border:1px solid var(--line2);border-radius:var(--pill);padding:4px 10px;white-space:nowrap}
 .jhint[hidden]{display:none}
 @media(max-width:420px){.top{gap:6px}.top .lite{padding-left:8px;padding-right:8px}}
+
+/* rock paintings (sections on destination pages) */
+.rkgrid{display:grid;grid-template-columns:1fr;gap:var(--s3);margin:var(--s3) 0}
+@media(min-width:900px){.rkgrid{grid-template-columns:1fr 1fr}}
+.rkcard h3{font-size:19px;margin:0 0 4px}
+.rkcard p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.rkcard .meta{font-size:13px}
+.rkcard .ph+.ph{margin-top:2px}
+.rkul{margin:0 0 var(--s2);padding-left:20px;font-size:14px;line-height:1.5}
+.rkul li{margin-bottom:6px}
+.rksrc{overflow-wrap:anywhere}
+.rksrc a,.rklinks a{text-decoration:underline}
+body.lite .rkcard .ph{display:none}
+body.lite .rknophoto{display:none}
