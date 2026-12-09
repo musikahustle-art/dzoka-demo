@@ -318,3 +318,13 @@ body.lite .plth,body.lite #zwmap image{display:none}
 .dtxt .vb .vbdot{color:#7ED68A}
 .vb .demodemo{margin:0 0 0 2px;font-size:9px;padding:1px 4px}
 .vbnote{font-size:12px}
+
+/* souvenirs & crafts */
+.svgrid{display:grid;grid-template-columns:1fr;gap:var(--s3);margin:var(--s3) 0}
+@media(min-width:700px){.svgrid{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.svgrid{grid-template-columns:1fr 1fr 1fr}}
+.svcard h2{font-size:19px;margin:0 0 6px}
+.svcard p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.svwhere{color:var(--mist)}
+.svprice{font-weight:700}
+body.lite .svcard .ph{display:none}
