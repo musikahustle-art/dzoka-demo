@@ -42,6 +42,7 @@ V.explore=function(){
  var chips='<button class="chip" data-filter="All" aria-pressed="'+(state.filter==="All")+'">All <b>('+STAYS.length+')</b></button>'+used.map(function(id){var n=STAYS.filter(function(s){return s.dest===id}).length,nm=id==="nyanga"?"Nyanga":dest(id).name;return '<button class="chip" data-filter="'+id+'" aria-pressed="'+(state.filter===id)+'">'+esc(nm)+' <b>('+n+')</b></button>'}).join("");
  return '<section class="herowrap" id="hero" aria-label="Zimbabwe highlights"><div class="reelhead"><h1 class="h-title">Discover Zimbabwe</h1><span class="hbtns"><button class="mini" id="heropause" type="button" aria-pressed="false" aria-label="Pause slideshows">Pause</button><button class="mini" id="herojingle" type="button" aria-pressed="false" aria-label="Play the jingle with the slideshows">&#9834; Play with jingle</button><span class="jhint" id="jhint" hidden>&#128266; Tap for sound</span></span></div><div class="heros">'+heroShow("attractions")+heroShow("cuisine")+heroShow("live")+'</div>'+audPlayer("intro")+'<p class="note" id="heronote" style="color:var(--mist)">Three slideshows: attractions, cuisine and live experiences. Tap a picture to open it.</p><p class="explink"><a class="btn alt full" id="explink" href="#/experiences">Experiences: food, safari, bungee, rafting and more</a></p></section>'+
  '<section id="souvintro" class="panel"><h2>Souvenirs &amp; crafts</h2><p>Shona stone sculpture, beadwork, baskets, mbira and more: ideas for keepsakes and where visitors usually find them.</p><a class="btn alt full" id="souvlink" href="#/souvenirs">See souvenirs &amp; crafts</a></section>'+
+ '<section id="airintro" class="panel"><h2>Airports &amp; getting here</h2><p>Every airport and airstrip in Zimbabwe on a map, with the places each one serves. Filter by type and region, then check current schedules before you plan.</p><a class="btn alt full" id="airlink" href="#/airports">See airports &amp; getting here</a></section>'+
  '<section id="planintro" class="panel dark"><h2>Trip Planner</h2><p>Pin places on a map of Zimbabwe, get a sensible order, and see an example cost range with a stay and activities for each stop.</p><a class="btn full" href="#/plan" id="planlink">Plan a trip</a></section>'+
  '<section id="browse"><h2 class="h-sub">Browse destinations</h2><div class="dgrid">'+DEST.filter(function(d){return ["vicfalls","greatzim","nyanga","hwange"].indexOf(d.id)>=0}).map(function(d){return destCard(d)}).join("")+'</div><p><a class="btn full alt" href="#/d">All destinations</a></p></section>'+
  '<section id="exintro" class="panel"><h2>Example stays (placeholders)</h2><p>Generic examples of the kinds of hotels and lodges visitors find in Harare, Victoria Falls and the Lowveld. They are placeholders, not real businesses, and cannot be booked here.</p><a class="btn alt full" href="#/examples">See '+D.EXAMPLES.length+' example stays</a></section>'+
@@ -57,7 +58,7 @@ V.d=function(id){var d=dest(id);if(!d)return V.dests();
  var st=STAYS.filter(function(s){return s.dest===d.id}),ac=ACTS.filter(function(a){return a.dest===d.id}),fd=FOOD.filter(function(f){return f.dest===d.id});
  var sec=function(i,t,b){return '<section class="panel" id="'+i+'"><h2>'+t+'</h2>'+b+'</section>'};
  return (state.from==="plan"?'<button class="back" data-go="#/plan" id="backplan">&larr; Trip Planner</button>':'<button class="back" data-go="#/d">&larr; Destinations</button>')+'<article id="destpage" data-dest="'+d.id+'"><div class="flyer hero">'+gallery(d.photos)+'<div class="pad"><h1 style="font-size:32px">'+esc(d.name)+wxChip(d.id)+vbBadge(d.id)+'</h1><p class="meta">'+esc(d.region)+' · '+esc(d.tag)+'</p></div></div>'+audPlayer(d.id)+
- sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>')+
+ sec("about","About",'<p>'+esc(d.about)+'</p>')+sec("best","Best time to go",'<p>'+esc(d.best)+'</p>')+sec("how","How to get there",'<p>'+esc(d.how)+'</p><p class="note">Distances and seasons are general guides. Check before you travel.</p>'+apLine(d.id))+
  '<h2 class="h-sub" id="nearby-stays">Nearby stays</h2>'+(st.length?st.map(stayCard).join(""):'<p class="note" style="color:var(--mist)">No mock stays here yet. Try nearby destinations or <a href="#/explore">browse all stays</a>.</p>')+
  exSection(d.id)+
  '<h2 class="h-sub" id="nearby-do">Things to do</h2>'+(ac.length?ac.map(actCard).join(""):'<p class="note" style="color:var(--mist)">No mock activities here yet.</p>')+
@@ -178,6 +179,16 @@ var planLoading=false;
 V.plan=function(){if(window.DZPlan)return window.DZPlan.view();
  if(!planLoading){planLoading=true;var sc=document.createElement("script");sc.src="plan.js";sc.onload=function(){planLoading=false;if(/^#\/plan/.test(location.hash))route()};sc.onerror=function(){planLoading=false;var a=$("#plannote");if(a)a.textContent="The planner could not load. Check your connection and try again."};document.head.appendChild(sc)}
  return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Trip Planner</h1><p class="note" id="plannote" role="status">Loading the planner&hellip;</p>'};
+/* airports: airports.js (data) and airports-ui.js load on first use (#/airports or a destination page), so they add nothing to the first page load */
+var apLoading=false;
+function apEnsure(){if(window.DZAir||apLoading)return;apLoading=true;
+ function add(src,next,fail){var sc=document.createElement("script");sc.src=src;sc.onload=next;sc.onerror=fail;document.head.appendChild(sc)}
+ function fail(){apLoading=false;var a=$("#apnote");if(a)a.textContent="The airport guide could not load. Check your connection and try again."}
+ add("airports.js",function(){add("airports-ui.js",function(){apLoading=false;if(/^#\/airports/.test(location.hash))route();else if(window.DZAir)window.DZAir.fill()},fail)},fail)}
+function apLine(id){return '<p class="nearap" id="nearap" data-dest="'+id+'"><b>Nearest airport:</b> <a href="#/airports">see airports &amp; getting here</a></p>'}
+function apFill(){if(window.DZAir)window.DZAir.fill();else apEnsure()}
+V.airports=function(arg){if(window.DZAir)return window.DZAir.view(arg);apEnsure();
+ return '<button class="back" data-go="#/explore">&larr; Explore</button><h1 class="h-title">Airports &amp; getting here</h1><p class="note" id="apnote" role="status">Loading the airport guide&hellip;</p>'};
 /* audio guides: recorded narration (edge-tts, en-ZA-LeahNeural). The file is only requested when Play is tapped (no src until then). */
 var AUD_EL=null;
 function audStop(){if(AUD_EL){try{AUD_EL.pause()}catch(e){}AUD_EL=null}}
@@ -346,7 +357,7 @@ function jgRoute(isFront){
  }
  jgUI()}
 /* router */
-var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore",souvenirs:"explore"};
+var TAB={explore:"explore",examples:"explore",experiences:"explore",stay:"explore",dests:"dests",d:"dests",trips:"trips",book:"trips",redirect:"trips",pay:"trips",done:"trips",host:"host",licence:"host",dash:"host",growth:"host",credits:"explore",plan:"explore",souvenirs:"explore",airports:"explore"};
 var redirTimer=null;
 var ALIAS={real:"examples",stays:"explore",food:"d","do":"d",payments:"trips"};
 function route(){
@@ -362,6 +373,8 @@ function route(){
  window.scrollTo(0,0);
  if(name!=="d")state.from=null;
  if(name==="plan"&&window.DZPlan)window.DZPlan.bind();
+ if(name==="airports"&&window.DZAir)window.DZAir.bind(arg);
+ if(name==="d")apFill();
  if(name!=="plan"&&window.DZPlan&&window.DZPlan.voiceSync)window.DZPlan.voiceSync();
  audBind();
  if(name==="explore")startHero();
